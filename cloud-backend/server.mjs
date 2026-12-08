@@ -272,13 +272,14 @@ const server = http.createServer(async (req, res) => {
     if (mode === 'Plan') {
       args.push('--permission-mode', 'plan');
     } else {
-      args.push('--dangerously-skip-permissions');
+      args.push('--permission-mode', 'acceptEdits');
     }
     if (model && model !== 'Auto') args.push('--model', model);
     if (claudeSessionId) args.push('--resume', claudeSessionId);
 
     const child = spawn('claude', args, {
       cwd: WORKSPACE,
+      stdio: ['ignore', 'pipe', 'pipe'],
       env: {
         ...process.env,
         ANTHROPIC_BASE_URL: baseUrl,
@@ -289,6 +290,7 @@ const server = http.createServer(async (req, res) => {
 
     let lineBuf = '';
     const touchedHtmlFiles = new Set();
+    let sentText = false;
     const killTimer = setTimeout(() => { try { child.kill('SIGKILL'); } catch (_) {} }, 240000);
     const hb = setInterval(() => { try { emit('ping', {}); } catch (_) {} }, 20000);
 
@@ -323,6 +325,7 @@ const server = http.createServer(async (req, res) => {
                   subagent: block.name === 'Task' || block.name === 'Agent' ? (inp.subagent_type || 'subagent') : null
                 });
               } else if (block.type === 'text' && block.text) {
+                sentText = true;
                 emit('text', { text: block.text });
               }
             }
@@ -357,6 +360,9 @@ const server = http.createServer(async (req, res) => {
         } catch (_) {}
       }
       await cleanup();
+      if (code !== 0 && !sentText) {
+        emit('error', { message: 'Claude Code band ho gaya (code ' + code + ') — koi jawab nahi aaya. Provider ki key/model check karo, ya ek baar phir try karo.' });
+      }
       emit('done', { code });
       res.end();
     });

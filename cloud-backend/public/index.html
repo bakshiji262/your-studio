@@ -1295,6 +1295,8 @@
                 } else {
                   renderChat();
                 }
+              } else if (curEvent === 'done' && data.code !== 0 && !turn.response) {
+                throw new Error('Backend par Claude ruk gaya (code ' + data.code + '). Ek baar phir try karo; phir bhi aaye to provider ki key/model check karo.');
               } else if (curEvent === 'error' && data.message) {
                 throw new Error(data.message);
               }
