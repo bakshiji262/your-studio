@@ -250,6 +250,11 @@ const server = http.createServer(async (req, res) => {
     let gateway = null;
     let baseUrl = provider.url || process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com';
     const apiKey = provider.key || process.env.ANTHROPIC_API_KEY || '';
+    if (!apiKey) {
+      emit('error', { message: 'No API key received by the backend. App mein Connect / API khol kar apna provider (Base URL + key + model) add karke phir try karo.' });
+      res.end();
+      return;
+    }
     const model = provider.model || 'claude-sonnet-4-5';
 
     try {
@@ -284,6 +289,8 @@ const server = http.createServer(async (req, res) => {
 
     let lineBuf = '';
     const touchedHtmlFiles = new Set();
+    const killTimer = setTimeout(() => { try { child.kill('SIGKILL'); } catch (_) {} }, 240000);
+    const hb = setInterval(() => { try { emit('ping', {}); } catch (_) {} }, 20000);
 
     child.stdout.on('data', (chunk) => {
       lineBuf += chunk.toString('utf8');
@@ -336,6 +343,8 @@ const server = http.createServer(async (req, res) => {
     };
 
     child.on('close', async (code) => {
+      clearTimeout(killTimer);
+      clearInterval(hb);
       // If Claude created or edited an HTML file, stream it for the inline Chat Preview box!
       for (const fp of touchedHtmlFiles) {
         try {
