@@ -1,0 +1,2407 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Your Studio — Android Coding Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root,
+    [data-theme="dark"] {
+      --outer-bg: #0a0909;
+      --bg: #121110;
+      --bg-drawer: #161514;
+      --card: #1b1a18;
+      --card-2: #22201e;
+      --composer: rgba(29, 27, 25, 0.90);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f3f1ed;
+      --text-sec: #b5b0a8;
+      --muted: #7b7770;
+      --accent: #e8734a;
+      --accent-soft: rgba(232, 115, 74, 0.14);
+      --green: #4ec67e;
+      --green-soft: rgba(78, 198, 126, 0.12);
+      --diff-add-bg: rgba(78, 198, 126, 0.12);
+      --diff-add-ink: #9be5b8;
+      --diff-del-bg: rgba(239, 107, 107, 0.14);
+      --diff-del-ink: #f4a4a4;
+      --user-bubble: #252320;
+      --glow: radial-gradient(ellipse 110% 38% at 50% 106%, rgba(232, 115, 74, 0.28) 0%, rgba(232, 115, 74, 0.08) 42%, rgba(18, 17, 16, 0) 76%);
+      --glow-soft: radial-gradient(ellipse 100% 26% at 50% 108%, rgba(232, 115, 74, 0.14) 0%, rgba(18, 17, 16, 0) 72%);
+      --shimmer-a: #7b7770;
+      --shimmer-b: #f3f1ed;
+    }
+
+    [data-theme="light"] {
+      --outer-bg: #e9e6e0;
+      --bg: #fbfaf8;
+      --bg-drawer: #f4f2ee;
+      --card: #ffffff;
+      --card-2: #f3f1ec;
+      --composer: rgba(255, 254, 252, 0.92);
+      --border: rgba(28, 27, 25, 0.09);
+      --border-strong: rgba(28, 27, 25, 0.16);
+      --text: #1b1a18;
+      --text-sec: #57534e;
+      --muted: #8c877f;
+      --accent: #e06538;
+      --accent-soft: rgba(224, 101, 56, 0.12);
+      --green: #1d8a4b;
+      --green-soft: #eaf7ef;
+      --diff-add-bg: #ecf8f0;
+      --diff-add-ink: #175c33;
+      --diff-del-bg: #fdf0f0;
+      --diff-del-ink: #932727;
+      --user-bubble: #efede8;
+      --glow: radial-gradient(ellipse 110% 40% at 50% 106%, rgba(232, 115, 74, 0.36) 0%, rgba(242, 152, 114, 0.16) 42%, rgba(251, 250, 248, 0) 74%);
+      --glow-soft: radial-gradient(ellipse 100% 24% at 50% 108%, rgba(232, 115, 74, 0.16) 0%, rgba(251, 250, 248, 0) 72%);
+      --shimmer-a: #8c877f;
+      --shimmer-b: #1b1a18;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      height: 100dvh;
+      width: 100%;
+      background: var(--outer-bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 13.5px;
+      overflow: hidden;
+    }
+
+    /* Hide bottom nav & tighten spacing cleanly when mobile keyboard is open */
+    body.kb-open #bottom-nav {
+      display: none !important;
+    }
+    body.kb-open #empty-home {
+      padding-top: 10px;
+      padding-bottom: 10px;
+      justify-content: flex-start;
+    }
+    body.kb-open #empty-home .home-hero {
+      padding-top: 4px;
+    }
+    body.kb-open #empty-home h1 {
+      font-size: 20px;
+    }
+    body.kb-open .composer-wrap {
+      padding-bottom: 8px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Mobile App Shell: full-bleed on phones, sleek centered Android frame on desktop */
+    .phone-shell {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+    @media (min-width: 540px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
+      }
+      .phone-shell {
+        max-width: 420px;
+        height: min(860px, calc(100vh - 28px));
+        border-radius: 34px;
+        border: 1px solid var(--border-strong);
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    .glow-home { background: var(--glow), var(--bg); }
+    .glow-chat { background: var(--glow-soft), var(--bg); }
+
+    .text-shimmer {
+      background: linear-gradient(105deg, var(--shimmer-a) 20%, var(--shimmer-b) 48%, var(--accent) 55%, var(--shimmer-a) 80%);
+      background-size: 240% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmer 1.45s linear infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 120% 0; }
+      100% { background-position: -120% 0; }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spin { animation: spin 0.85s linear infinite; }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .card-in { animation: cardIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    @keyframes progressSweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+    .progress-bar-run::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      animation: progressSweep 1.15s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .cursor-blink { animation: blink 0.9s step-end infinite; }
+
+    .accordion {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+      opacity: 0;
+    }
+    .accordion[data-open="true"] {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .accordion > div { overflow: hidden; }
+
+    .chev { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+    .chev[data-open="true"] { transform: rotate(90deg); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .text-shimmer, .spin, .card-in, .cursor-blink, .progress-bar-run::after { animation: none !important; }
+      .text-shimmer { color: var(--text); background: none; }
+      .accordion, .chev { transition: none !important; }
+    }
+
+    ::-webkit-scrollbar { width: 3px; height: 3px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 9999px; }
+
+    .m-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .composer-dock {
+      background: var(--composer);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+    }
+
+    .nav-btn {
+      color: var(--muted);
+      transition: color 0.16s ease;
+    }
+    .nav-btn .nav-pill {
+      transition: background-color 0.16s ease;
+    }
+    .nav-btn[data-active="true"] {
+      color: var(--accent);
+    }
+    .nav-btn[data-active="true"] .nav-pill {
+      background: var(--accent-soft);
+    }
+
+    .opt-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-card[data-selected="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+  </style>
+</head>
+<body>
+  <div id="phone-shell" class="phone-shell">
+
+    <!-- TOP BAR: ONLY Menu + Session Title (left) & Project Name (right) -->
+    <header class="shrink-0 h-13 px-4 py-2.5 flex items-center justify-between border-b select-none" style="background: var(--bg); border-color: var(--border);">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="btn-drawer" class="w-9 h-9 -ml-1.5 rounded-xl flex items-center justify-center active:scale-95 transition" style="color: var(--text-sec);" title="Menu & Sessions">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <span id="top-title" class="text-[14.5px] font-semibold tracking-tight truncate" style="color: var(--text);">Your Studio</span>
+      </div>
+      <span id="top-project" class="text-[11px] mono px-2.5 py-1 rounded-full shrink-0 ml-2" style="background: var(--card); color: var(--muted); border: 1px solid var(--border);">android-studio</span>
+    </header>
+
+    <!-- SLIDE-IN LEFT DRAWER -->
+    <div id="drawer-backdrop" class="hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-[2px]"></div>
+    <aside id="drawer" class="absolute inset-y-0 left-0 z-50 w-[280px] max-w-[84%] -translate-x-full transition-transform duration-200 flex flex-col border-r select-none" style="background: var(--bg-drawer); border-color: var(--border);">
+      <!-- Brand Placeholder + Theme Toggle -->
+      <div class="h-14 px-4 flex items-center justify-between border-b" style="border-color: var(--border);">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-xl flex items-center justify-center mono text-xs font-bold" style="background: var(--accent); color: #ffffff;" title="Your Logo Placeholder">
+            Y
+          </div>
+          <span class="text-[14px] font-semibold tracking-tight">Your Studio</span>
+        </div>
+        <div class="flex items-center gap-1">
+          <button id="btn-theme" class="w-8 h-8 rounded-xl flex items-center justify-center active:scale-95 transition" style="color: var(--muted);" title="Switch Dark / Light">
+            <i data-lucide="sun-moon" class="w-4 h-4"></i>
+          </button>
+          <button id="btn-close-drawer" class="w-8 h-8 rounded-xl flex items-center justify-center active:scale-95 transition" style="color: var(--muted);">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- New Session + Search -->
+      <div class="p-3 space-y-2">
+        <button id="btn-new-session" class="w-full px-3.5 py-2.5 rounded-2xl flex items-center gap-2.5 text-[13px] font-medium active:scale-[0.98] transition text-left" style="background: var(--accent-soft); color: var(--accent);">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>New session</span>
+        </button>
+        <div class="flex items-center gap-2 px-3 py-2 rounded-xl border" style="background: var(--card); border-color: var(--border);">
+          <i data-lucide="search" class="w-3.5 h-3.5 shrink-0" style="color: var(--muted);"></i>
+          <input id="session-search" type="text" placeholder="Search sessions" class="w-full bg-transparent outline-none text-[12.5px] placeholder:text-[#7b7770]" style="color: var(--text);" />
+        </div>
+      </div>
+
+      <!-- Sessions List -->
+      <div class="px-4 pt-1 pb-1.5 text-[11px] font-medium" style="color: var(--muted);">Sessions</div>
+      <div id="drawer-sessions" class="flex-1 min-h-0 overflow-y-auto px-2 space-y-1"></div>
+
+      <!-- Bottom Drawer Links -->
+      <div class="p-2.5 border-t space-y-0.5" style="border-color: var(--border);">
+        <button data-overlay="skills" class="drawer-nav w-full px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-[13px] active:scale-[0.98] transition text-left" style="color: var(--text-sec);">
+          <i data-lucide="puzzle" class="w-4 h-4" style="color: var(--muted);"></i>
+          <span>Skills</span>
+        </button>
+        <button data-overlay="browser" class="drawer-nav w-full px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-[13px] active:scale-[0.98] transition text-left" style="color: var(--text-sec);">
+          <i data-lucide="globe" class="w-4 h-4" style="color: var(--muted);"></i>
+          <span>Live Browser</span>
+        </button>
+        <button id="btn-drawer-term" class="w-full px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-[13px] active:scale-[0.98] transition text-left" style="color: var(--text-sec);">
+          <i data-lucide="terminal" class="w-4 h-4" style="color: var(--muted);"></i>
+          <span>Terminal</span>
+        </button>
+        <button data-overlay="api" class="drawer-nav w-full mt-1 pt-2.5 px-3 py-2 rounded-xl flex items-center justify-between active:scale-[0.98] transition text-left border-t" style="border-color: var(--border);">
+          <div class="min-w-0">
+            <div class="text-[13px] font-medium truncate">Connect / API</div>
+            <div id="drawer-provider-sub" class="text-[11px] truncate" style="color: var(--muted);">Custom provider</div>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 shrink-0" style="color: var(--muted);"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN STAGE -->
+    <main class="flex-1 min-h-0 relative flex flex-col overflow-hidden">
+
+      <!-- ==================== TAB 1: CHAT ==================== -->
+      <section id="tab-chat" class="flex-1 min-h-0 flex flex-col relative glow-home">
+
+        <!-- Phone-Crafted Empty Home Screen -->
+        <div id="empty-home" class="flex-1 min-h-0 overflow-y-auto px-5 flex flex-col justify-between py-6">
+          <div class="home-hero pt-6 space-y-4">
+            <div class="w-11 h-11 rounded-2xl flex items-center justify-center mono text-base font-bold shadow-sm" style="background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(232,115,74,0.28);">
+              Y
+            </div>
+            <div class="space-y-1">
+              <h1 class="text-[26px] font-semibold tracking-tight leading-tight m-0">What shall we build?</h1>
+              <p class="text-[13px] m-0" style="color: var(--muted);">Cloud Linux workspace ready on <span class="mono">main</span>.</p>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 pt-6">
+            <div class="text-[11px] font-medium uppercase tracking-wider px-1" style="color: var(--muted);">Quick start</div>
+            <button data-prompt="Build a full-stack Android e-commerce app" class="home-chip m-card w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left active:scale-[0.98] transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent);">
+                  <i data-lucide="layers" class="w-4 h-4"></i>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-[13px] font-medium truncate">Build a full-stack Android app</div>
+                  <div class="text-[11px] truncate" style="color: var(--muted);">Guided choices + live file build</div>
+                </div>
+              </div>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 shrink-0" style="color: var(--muted);"></i>
+            </button>
+
+            <button data-prompt="Add dark mode toggle and profile screen" class="home-chip m-card w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left active:scale-[0.98] transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center" style="background: var(--card-2); color: var(--text-sec);">
+                  <i data-lucide="file-code-2" class="w-4 h-4"></i>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-[13px] font-medium truncate">Add profile screen &amp; settings</div>
+                  <div class="text-[11px] truncate" style="color: var(--muted);">Creates files &amp; runs tests live</div>
+                </div>
+              </div>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 shrink-0" style="color: var(--muted);"></i>
+            </button>
+
+            <button data-prompt="Fix API auth middleware and run tests" class="home-chip m-card w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left active:scale-[0.98] transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center" style="background: var(--card-2); color: var(--text-sec);">
+                  <i data-lucide="wrench" class="w-4 h-4"></i>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-[13px] font-medium truncate">Fix API auth &amp; verify tests</div>
+                  <div class="text-[11px] truncate" style="color: var(--muted);">Inspects diff &amp; runs bun test</div>
+                </div>
+              </div>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 shrink-0" style="color: var(--muted);"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Conversation Stream -->
+        <div id="chat-stream-wrap" class="hidden flex-1 min-h-0 overflow-y-auto px-4 pt-4 pb-3">
+          <div id="chat-stream" class="space-y-5"></div>
+        </div>
+
+        <!-- Slash Command Menu -->
+        <div id="slash-menu" class="hidden px-3.5 mb-2">
+          <div id="slash-list" class="m-card py-1.5 max-h-52 overflow-y-auto shadow-lg"></div>
+        </div>
+
+        <!-- "+" Media & Any-File Picker Popover -->
+        <div id="attach-menu" class="hidden px-3.5 mb-2">
+          <div class="m-card p-1.5 space-y-0.5 shadow-lg">
+            <button id="btn-pick-media" type="button" class="w-full px-3 py-2.5 rounded-xl flex items-center gap-3 text-left hover:bg-white/5 active:opacity-80 transition">
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background: var(--accent-soft); color: var(--accent);">
+                <i data-lucide="image" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <div class="text-[13px] font-medium">Photos &amp; Videos</div>
+                <div class="text-[11px]" style="color: var(--muted);">Images, screenshots, MP4, MOV</div>
+              </div>
+            </button>
+            <button id="btn-pick-any" type="button" class="w-full px-3 py-2.5 rounded-xl flex items-center gap-3 text-left hover:bg-white/5 active:opacity-80 transition">
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background: var(--card-2); color: var(--text-sec);">
+                <i data-lucide="paperclip" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <div class="text-[13px] font-medium">All Files</div>
+                <div class="text-[11px]" style="color: var(--muted);">ZIP, MP3, MP4, PDF, code, any format</div>
+              </div>
+            </button>
+            <button id="btn-pick-slash" type="button" class="w-full px-3 py-2 rounded-xl flex items-center gap-3 text-left hover:bg-white/5 active:opacity-80 transition border-t" style="border-color: var(--border);">
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mono text-xs" style="background: var(--card-2); color: var(--muted);">/</span>
+              <div class="text-[12.5px]" style="color: var(--text-sec);">Slash commands &amp; skills</div>
+            </button>
+          </div>
+          <input id="file-input-media" type="file" accept="image/*,video/*" multiple class="hidden" />
+          <input id="file-input-any" type="file" accept="*/*" multiple class="hidden" />
+        </div>
+
+        <!-- Slim Branch + Terminal Strip -->
+        <div id="branch-strip" class="hidden shrink-0 px-4 pb-1.5 flex items-center justify-between text-[11px] mono" style="color: var(--muted);">
+          <span class="truncate">main · /workspace</span>
+          <button id="btn-open-term-inline" class="font-medium active:opacity-70" style="color: var(--text-sec);">Terminal</button>
+        </div>
+
+        <!-- Thumb-Zone Floating Composer -->
+        <div class="composer-wrap shrink-0 px-3.5 pb-3 pt-0.5">
+          <div class="composer-dock px-3.5 pt-3 pb-2.5">
+            <div id="attach-preview" class="hidden flex flex-wrap gap-1.5 pb-2"></div>
+            <textarea id="composer-input" rows="1" placeholder="Message or type / for skills..." class="w-full bg-transparent outline-none resize-none text-[14px] leading-5 max-h-24 placeholder:text-[#7b7770]" style="color: var(--text);"></textarea>
+            <div class="pt-2 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1">
+                <button id="btn-plus" class="w-8 h-8 rounded-full flex items-center justify-center active:scale-95 transition" style="background: var(--card-2); color: var(--text-sec);" title="Commands & skills">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                </button>
+                <button id="btn-mode" class="h-8 px-2.5 rounded-full text-[12px] font-medium flex items-center gap-1 active:scale-95 transition" style="background: var(--card-2); color: var(--text-sec);">
+                  <span id="mode-label">Code</span>
+                  <i data-lucide="chevron-down" class="w-3 h-3" style="color: var(--muted);"></i>
+                </button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-model" class="h-8 px-2.5 rounded-full text-[12px] flex items-center gap-1 active:scale-95 transition" style="color: var(--muted);">
+                  <span id="model-label">Auto</span>
+                  <i data-lucide="chevron-down" class="w-3 h-3"></i>
+                </button>
+                <button id="btn-send" class="w-9 h-9 rounded-full flex items-center justify-center active:scale-90 transition" style="background: var(--accent); color: #ffffff;" title="Send">
+                  <i data-lucide="arrow-up" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide-Up Terminal Panel -->
+        <div id="term-panel" class="hidden absolute inset-x-0 bottom-0 z-30 h-[56%] border-t flex flex-col" style="background: #111010; border-color: var(--border-strong);">
+          <div class="h-10 px-4 flex items-center justify-between border-b select-none" style="border-color: rgba(255,255,255,0.08);">
+            <span class="mono text-[11.5px]" style="color: #8f8c87;">terminal · cloud-linux</span>
+            <button id="btn-close-term" class="text-[12px] font-medium" style="color: #eae8e4;">Done</button>
+          </div>
+          <div id="term-output" class="flex-1 min-h-0 overflow-y-auto px-4 py-3 mono text-[12px] leading-5 space-y-1"></div>
+          <form id="term-form" class="h-11 px-4 flex items-center gap-2 border-t" style="border-color: rgba(255,255,255,0.08);">
+            <span class="mono text-[12px]" style="color: #e8734a;">$</span>
+            <input id="term-input" type="text" autocomplete="off" spellcheck="false" placeholder="ls, git status, clear..." class="flex-1 bg-transparent outline-none mono text-[12.5px]" style="color: #f3f1ed;" />
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: FEED ==================== -->
+      <section id="tab-feed" class="hidden flex-1 min-h-0 overflow-y-auto px-4 py-4 glow-chat">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between px-0.5">
+            <h2 class="text-[16px] font-semibold m-0">Activity</h2>
+            <button data-overlay="browser" class="drawer-nav text-[12px] font-medium" style="color: var(--accent);">Live Browser</button>
+          </div>
+          <div id="feed-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: IDEAS ==================== -->
+      <section id="tab-ideas" class="hidden flex-1 min-h-0 overflow-y-auto px-4 py-4 glow-chat">
+        <div class="space-y-3.5">
+          <h2 class="text-[16px] font-semibold m-0 px-0.5">Ideas</h2>
+          <form id="idea-form" class="m-card px-3.5 py-2 flex items-center gap-2">
+            <input id="idea-input" type="text" placeholder="Capture an app idea..." class="flex-1 bg-transparent outline-none text-[13.5px] placeholder:text-[#7b7770]" style="color: var(--text);" />
+            <button type="submit" class="px-3.5 py-1.5 rounded-full text-[12px] font-medium active:scale-95 transition" style="background: var(--accent); color: #ffffff;">Add</button>
+          </form>
+          <div id="ideas-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: SCHEDULE ==================== -->
+      <section id="tab-schedule" class="hidden flex-1 min-h-0 overflow-y-auto px-4 py-4 glow-chat">
+        <div class="space-y-3.5">
+          <div class="flex items-center justify-between px-0.5">
+            <h2 class="text-[16px] font-semibold m-0">Schedule</h2>
+            <button id="btn-add-sched" class="text-[12.5px] font-medium" style="color: var(--accent);">+ Add</button>
+          </div>
+          <div id="sched-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: FILES & DIFF ==================== -->
+      <section id="tab-files" class="hidden flex-1 min-h-0 overflow-y-auto px-4 py-4 glow-chat">
+        <div class="space-y-3">
+          <div id="files-list-view" class="space-y-2.5">
+            <div class="text-[12px] font-medium px-0.5" style="color: var(--muted);">Workspace files</div>
+            <div id="files-rows" class="space-y-2"></div>
+          </div>
+          <div id="files-diff-view" class="hidden space-y-3">
+            <button id="btn-back-files" class="text-[12.5px] flex items-center gap-1.5 font-medium" style="color: var(--text-sec);">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>Files</span>
+            </button>
+            <div id="file-diff-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== OVERLAY: SKILLS ==================== -->
+      <section id="overlay-skills" class="hidden absolute inset-0 z-30 overflow-y-auto px-4 py-4" style="background: var(--bg);">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <button class="close-overlay text-[13px] flex items-center gap-1.5 font-medium" style="color: var(--text-sec);">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>Back</span>
+            </button>
+            <label class="cursor-pointer px-3.5 py-1.5 rounded-full text-[12px] font-medium" style="background: var(--accent); color: #ffffff;">
+              Upload skill
+              <input id="skill-upload-input" type="file" accept=".md,.txt,.json" class="hidden" />
+            </label>
+          </div>
+          <h2 class="text-[16px] font-semibold m-0">Skills</h2>
+          <div id="skills-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== OVERLAY: LIVE BROWSER ==================== -->
+      <section id="overlay-browser" class="hidden absolute inset-0 z-30 flex flex-col px-4 py-4" style="background: var(--bg);">
+        <div class="flex-1 min-h-0 flex flex-col space-y-3">
+          <div class="flex items-center justify-between">
+            <button class="close-overlay text-[13px] flex items-center gap-1.5 font-medium" style="color: var(--text-sec);">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>Back</span>
+            </button>
+            <button id="btn-takeover" class="px-4 py-1.5 rounded-full text-[12px] font-medium active:scale-95 transition" style="background: var(--accent); color: #ffffff;">
+              Take Over
+            </button>
+          </div>
+
+          <div class="flex-1 min-h-0 m-card overflow-hidden flex flex-col">
+            <div class="px-3.5 py-2.5 border-b flex items-center justify-between text-[11px] mono" style="background: var(--card-2); border-color: var(--border); color: var(--muted);">
+              <span class="truncate">localhost:3000/preview</span>
+              <span id="browser-state" class="shrink-0 ml-2">Agent viewing</span>
+            </div>
+            <div class="flex-1 p-5 flex flex-col justify-between" style="background: var(--bg);">
+              <div class="space-y-3">
+                <div class="text-[11px] uppercase tracking-wider" style="color: var(--muted);">Live App Preview</div>
+                <div class="text-[17px] font-semibold">Running Build</div>
+                <p class="text-[12.5px] leading-5 m-0" style="color: var(--text-sec);">
+                  Tap <strong style="color: var(--text);">Take Over</strong> to control the cloud browser directly by touch.
+                </p>
+                <div id="browser-interactive" class="pt-2 space-y-2.5 opacity-45 pointer-events-none transition">
+                  <input type="text" placeholder="Type inside live app..." class="w-full px-3.5 py-2.5 rounded-xl border bg-transparent text-[13px] outline-none" style="border-color: var(--border-strong); color: var(--text);" />
+                  <button id="browser-demo-btn" class="w-full py-2.5 rounded-xl text-[12.5px] font-medium border active:scale-[0.98] transition" style="border-color: var(--border-strong); background: var(--card); color: var(--text);">Test Touch Action (<span id="browser-clicks">0</span>)</button>
+                </div>
+              </div>
+              <div id="browser-hint" class="text-[11px]" style="color: var(--muted);">Read-only stream — agent has control</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== OVERLAY: CONNECT / API ==================== -->
+      <section id="overlay-api" class="hidden absolute inset-0 z-30 overflow-y-auto px-4 py-4" style="background: var(--bg);">
+        <div class="space-y-4 pb-6">
+          <div class="flex items-center justify-between">
+            <button class="close-overlay text-[13px] flex items-center gap-1.5 font-medium" style="color: var(--text-sec);">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>Back</span>
+            </button>
+            <div class="flex items-center gap-2">
+              <span id="api-max-note" class="hidden text-[11px]" style="color: var(--muted);">Max 5 providers</span>
+              <button id="btn-add-provider" class="px-3.5 py-1.5 rounded-full text-[12px] font-medium active:scale-95 transition disabled:opacity-40 disabled:pointer-events-none" style="background: var(--accent); color: #ffffff;">
+                + Add provider
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1 px-0.5">
+            <h2 class="text-[16px] font-semibold m-0">Connect / API</h2>
+            <p class="text-[12px] m-0" style="color: var(--muted);">Tap any provider to switch instantly, or test its connection anytime.</p>
+          </div>
+
+          <!-- Cloud Linux Claude Code Multi-Agent Harness Card -->
+          <div class="m-card p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-[12.5px] font-semibold">Cloud Linux Harness (Claude Code)</div>
+              <span id="harness-badge" class="text-[10.5px] font-medium px-2 py-0.5 rounded-full" style="background: var(--card-2); color: var(--muted);">Direct API mode</span>
+            </div>
+            <input id="cloud-backend-url" type="text" placeholder="https://your-studio-cloud.fly.dev (optional)" class="w-full px-3 py-2 rounded-xl border bg-transparent mono text-[11.5px] outline-none focus:border-[#e8734a]" style="border-color: var(--border-strong); color: var(--text);" />
+            <div class="flex items-center gap-2">
+              <input id="cloud-backend-token" type="password" placeholder="Access token (optional)" class="flex-1 px-3 py-2 rounded-xl border bg-transparent mono text-[11.5px] outline-none focus:border-[#e8734a]" style="border-color: var(--border-strong); color: var(--text);" />
+              <button id="btn-check-harness" type="button" class="px-3 py-2 rounded-xl text-[11.5px] font-semibold shrink-0 active:scale-95 transition" style="background: var(--accent); color: #ffffff;">Connect</button>
+            </div>
+          </div>
+
+          <!-- 3. Active Provider Summary Card -->
+          <div id="api-active-summary" class="m-card px-3.5 py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[10.5px] uppercase tracking-wider" style="color: var(--muted);">Active provider</div>
+              <div class="flex items-center gap-2 mt-0.5">
+                <span id="sum-prov-name" class="text-[13.5px] font-semibold truncate">FreeLLMAPI</span>
+                <span style="color: var(--muted);">·</span>
+                <span id="sum-prov-model" class="mono text-[11.5px] truncate" style="color: var(--text-sec);">claude-sonnet-4-5</span>
+              </div>
+            </div>
+            <span id="sum-prov-status" class="text-[11px] font-medium px-2.5 py-1 rounded-full shrink-0" style="background: var(--card-2); color: var(--muted);">Not tested</span>
+          </div>
+
+          <!-- Saved Providers List (Max 5) -->
+          <div id="api-provider-list" class="space-y-2.5"></div>
+
+          <!-- Add / Edit Provider Form Card -->
+          <div id="api-form-card" class="hidden m-card p-4 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <span id="api-form-title" class="text-[14px] font-semibold">Add provider</span>
+              <button id="btn-cancel-provider" type="button" class="text-[12px]" style="color: var(--muted);">Cancel</button>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-[11.5px] mb-1" style="color: var(--muted);">Name</label>
+                <input id="api-name" type="text" placeholder="e.g. FreeLLMAPI, Bansos, Nararouter" class="w-full px-3.5 py-2.5 rounded-xl border bg-transparent text-[13px] outline-none focus:border-[#e8734a]" style="border-color: var(--border-strong); color: var(--text);" />
+              </div>
+              <div>
+                <label class="block text-[11.5px] mb-1" style="color: var(--muted);">Base URL</label>
+                <input id="api-url" type="text" placeholder="https://your-custom-api.com/v1" class="w-full px-3.5 py-2.5 rounded-xl border bg-transparent mono text-[12px] outline-none focus:border-[#e8734a]" style="border-color: var(--border-strong); color: var(--text);" />
+              </div>
+              <div>
+                <label class="block text-[11.5px] mb-1" style="color: var(--muted);">API Format</label>
+                <select id="api-format" class="w-full px-3.5 py-2.5 rounded-xl border text-[12.5px] outline-none focus:border-[#e8734a]" style="background: var(--card); border-color: var(--border-strong); color: var(--text);">
+                  <option value="auto">Auto-detect from Base URL</option>
+                  <option value="openai">OpenAI-compatible (/v1/chat/completions)</option>
+                  <option value="anthropic">Anthropic-compatible (/v1/messages)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11.5px] mb-1" style="color: var(--muted);">API key</label>
+                <div class="flex items-center rounded-xl border focus-within:border-[#e8734a]" style="border-color: var(--border-strong);">
+                  <input id="api-key" type="password" placeholder="sk-..." class="flex-1 px-3.5 py-2.5 bg-transparent mono text-[12px] outline-none" style="color: var(--text);" />
+                  <button id="btn-toggle-key-eye" type="button" class="px-3 py-2 flex items-center justify-center" style="color: var(--muted);" title="Show or hide API key">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11.5px] mb-1" style="color: var(--muted);">Default model</label>
+                <input id="api-model" type="text" placeholder="e.g. claude-sonnet-4-5, gpt-5-codex" class="w-full px-3.5 py-2.5 rounded-xl border bg-transparent mono text-[12px] outline-none focus:border-[#e8734a]" style="border-color: var(--border-strong); color: var(--text);" />
+              </div>
+            </div>
+            <div id="api-form-test-result" class="hidden text-[11.5px] font-medium px-3 py-2 rounded-xl"></div>
+            <div class="grid grid-cols-2 gap-2 pt-0.5">
+              <button id="btn-test-form" type="button" class="py-2.5 rounded-xl text-[12.5px] font-medium border flex items-center justify-center gap-1.5 active:scale-[0.98] transition" style="border-color: var(--border-strong); background: var(--card-2); color: var(--text);">
+                <span>Test Connection</span>
+              </button>
+              <button id="btn-save-provider" type="button" class="py-2.5 rounded-xl text-[12.5px] font-semibold active:scale-[0.98] transition" style="background: var(--accent); color: #ffffff;">Save provider</button>
+            </div>
+          </div>
+
+          <!-- 2. Settings: Models Section for Active Provider -->
+          <div id="settings-models-section" class="pt-1 space-y-2.5">
+            <div class="flex items-center justify-between px-0.5">
+              <div>
+                <h3 class="text-[14px] font-semibold m-0">Model</h3>
+                <p id="models-sub" class="text-[11.5px] m-0 mt-0.5" style="color: var(--muted);">Available for FreeLLMAPI</p>
+              </div>
+              <button id="btn-show-add-model" type="button" class="text-[12px] font-medium active:opacity-75" style="color: var(--accent);">+ Add model</button>
+            </div>
+
+            <!-- Inline Add Model Row -->
+            <form id="add-model-form" class="hidden m-card px-3 py-2 flex items-center gap-2">
+              <input id="input-new-model" type="text" placeholder="Enter model name (e.g. deepseek-v3)" class="flex-1 bg-transparent outline-none mono text-[12px] placeholder:text-[#7b7770]" style="color: var(--text);" />
+              <button type="submit" class="px-3 py-1 rounded-full text-[11.5px] font-medium" style="background: var(--accent); color: #ffffff;">Add</button>
+            </form>
+
+            <!-- Selectable Models List -->
+            <div id="api-models-list" class="space-y-1.5"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ANDROID 5-TAB BOTTOM NAVIGATION (Chat, Feed, Ideas, Schedule, Files) -->
+    <nav id="bottom-nav" class="shrink-0 h-16 px-1 border-t grid grid-cols-5 items-center select-none" style="background: var(--bg); border-color: var(--border);">
+      <button data-tab="chat" data-active="true" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1">
+        <span class="nav-pill px-3.5 py-1 rounded-full"><i data-lucide="message-square" class="w-[18px] h-[18px]"></i></span>
+        <span class="text-[10.5px] font-medium">Chat</span>
+      </button>
+      <button data-tab="feed" data-active="false" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1">
+        <span class="nav-pill px-3.5 py-1 rounded-full"><i data-lucide="activity" class="w-[18px] h-[18px]"></i></span>
+        <span class="text-[10.5px] font-medium">Feed</span>
+      </button>
+      <button data-tab="ideas" data-active="false" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1">
+        <span class="nav-pill px-3.5 py-1 rounded-full"><i data-lucide="lightbulb" class="w-[18px] h-[18px]"></i></span>
+        <span class="text-[10.5px] font-medium">Ideas</span>
+      </button>
+      <button data-tab="schedule" data-active="false" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1">
+        <span class="nav-pill px-3.5 py-1 rounded-full"><i data-lucide="calendar" class="w-[18px] h-[18px]"></i></span>
+        <span class="text-[10.5px] font-medium">Schedule</span>
+      </button>
+      <button data-tab="files" data-active="false" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1">
+        <span class="nav-pill px-3.5 py-1 rounded-full"><i data-lucide="folder" class="w-[18px] h-[18px]"></i></span>
+        <span class="text-[10.5px] font-medium">Files</span>
+      </button>
+    </nav>
+
+    <!-- TOAST -->
+    <div id="toast" class="pointer-events-none absolute bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full border text-[12px] font-medium opacity-0 transition-opacity duration-200 whitespace-nowrap shadow-lg" style="background: var(--card); border-color: var(--border-strong); color: var(--text);"></div>
+  </div>
+
+  <script>
+    (function () {
+      const BUILTIN_COMMANDS = [
+        { name: 'compact', desc: 'Summarize conversation to free context' },
+        { name: 'context', desc: 'Inspect current workspace context' },
+        { name: 'debug', desc: 'Read session logs to diagnose issues' },
+        { name: 'init', desc: 'Generate project instructions file' },
+        { name: 'plan', desc: 'Switch to read-only planning mode' },
+        { name: 'review', desc: 'Review uncommitted git changes' }
+      ];
+
+      const MODELS = ['Auto', 'Sonnet 4.5', 'Gemini 2.5 Pro', 'GPT-5 Codex'];
+      const MODES = ['Code', 'Plan'];
+
+      const BIG_QUESTIONS = [
+        {
+          id: 'stack',
+          title: 'Choose your backend stack',
+          options: [
+            { k: 'A', label: 'Node + Hono + PostgreSQL', desc: 'Fast REST API with Drizzle ORM' },
+            { k: 'B', label: 'Python FastAPI + SQLite', desc: 'Lightweight async API, zero setup' },
+            { k: 'C', label: 'Supabase BaaS', desc: 'Managed auth & realtime DB' }
+          ]
+        },
+        {
+          id: 'auth',
+          title: 'How should users sign in?',
+          options: [
+            { k: 'A', label: 'Email OTP / Magic Link', desc: 'Passwordless mobile-first login' },
+            { k: 'B', label: 'Google Sign-In', desc: 'One-tap OAuth2 login' },
+            { k: 'C', label: 'Guest Mode First', desc: 'Start offline, sync later' }
+          ]
+        }
+      ];
+
+      const state = {
+        theme: 'dark',
+        activeTab: 'chat',
+        activeSessionId: 's_new',
+        modeIdx: 0,
+        modelIdx: 0,
+        isRunning: false,
+        browserTakenOver: false,
+        browserClicks: 0,
+        skills: [
+          { id: 'sk1', name: 'android-apk', desc: 'Package mobile bundle via Capacitor' },
+          { id: 'sk2', name: 'linux-deploy', desc: 'Generate Ubuntu cloud container Dockerfile' }
+        ],
+        files: {
+          'src/server.ts': {
+            adds: 14, dels: 2,
+            diff: [
+              { n: 1, t: 'ctx', s: "import { Hono } from 'hono'" },
+              { n: 2, t: 'del', s: "// missing auth check" },
+              { n: 3, t: 'add', s: "const app = new Hono()" },
+              { n: 4, t: 'add', s: "app.get('/health', (c) => c.json({ ok: true }))" },
+              { n: 5, t: 'add', s: "export default app" }
+            ]
+          },
+          'src/bridge/pty.ts': {
+            adds: 9, dels: 0,
+            diff: [
+              { n: 1, t: 'add', s: "export function spawnLinuxShell(cwd = '/workspace') {" },
+              { n: 2, t: 'add', s: "  return { shell: '/bin/bash', cwd, active: true }" },
+              { n: 3, t: 'add', s: "}" }
+            ]
+          }
+        },
+        sessions: [
+          { id: 's_new', title: 'Your Studio', project: 'android-studio', time: 'Now', turns: [] },
+          {
+            id: 's1',
+            title: 'Add health route & shell bridge',
+            project: 'android-studio',
+            time: '2m',
+            turns: [
+              {
+                id: 't1',
+                prompt: 'Add /health route and verify the cloud Linux shell bridge',
+                thinking: { active: false, open: false, duration: '3.2s', text: '1. Checked src/server.ts and src/bridge/pty.ts.\n2. Added /health route.\n3. Verified endpoints with bun test.' },
+                steps: [
+                  { ext: 'TS', verb: 'Edited', target: 'src/server.ts', meta: '+14 -2', running: false, open: false, output: "Added GET /health and route guards in src/server.ts" },
+                  { ext: 'TS', verb: 'Created', target: 'src/bridge/pty.ts', meta: '+9', running: false, open: false, output: "Created Linux shell spawner helper" },
+                  { ext: 'SH', verb: 'Ran', target: 'bun test', meta: '2 passed', running: false, open: false, output: '✓ GET /health returns 200 (2ms)\n✓ Linux PTY bridge ready (3ms)' }
+                ],
+                diffBlock: {
+                  file: 'src/server.ts',
+                  expanded: false,
+                  lines: [
+                    { n: 3, t: 'add', s: "const app = new Hono()" },
+                    { n: 4, t: 'add', s: "app.get('/health', (c) => c.json({ ok: true }))" },
+                    { n: 5, t: 'add', s: "app.post('/session/prompt', async (c) => {" },
+                    { n: 6, t: 'add', s: "  const body = await c.req.json()" },
+                    { n: 7, t: 'add', s: "  return c.json({ accepted: true, prompt: body.text })" },
+                    { n: 8, t: 'add', s: "})" }
+                  ]
+                },
+                response: 'Done. Added `/health` in `src/server.ts`, created `src/bridge/pty.ts`, and verified both with `bun test`.'
+              }
+            ]
+          }
+        ],
+        feed: [
+          { title: 'Edited src/server.ts (+14 -2)', project: 'android-studio', time: '2m ago' },
+          { title: 'Ran bun test — 2 passed', project: 'android-studio', time: '2m ago' }
+        ],
+        ideas: [
+          { id: 'i1', text: 'Offline-first Android notes app with local SQLite sync' },
+          { id: 'i2', text: 'Voice-to-code prompt bar for coding on phone' }
+        ],
+        schedules: [
+          { id: 'sc1', title: 'Run nightly test suite', cron: 'Every day · 02:00', enabled: true },
+          { id: 'sc2', title: 'Review open PRs', cron: 'Weekdays · 09:00', enabled: false }
+        ],
+        termLines: [
+          'ubuntu@cloud-linux:~/workspace$ pwd',
+          '/workspace/android-studio'
+        ]
+      };
+
+      const el = {
+        drawer: document.getElementById('drawer'),
+        drawerBackdrop: document.getElementById('drawer-backdrop'),
+        drawerSessions: document.getElementById('drawer-sessions'),
+        sessionSearch: document.getElementById('session-search'),
+        topTitle: document.getElementById('top-title'),
+        topProject: document.getElementById('top-project'),
+        tabChat: document.getElementById('tab-chat'),
+        emptyHome: document.getElementById('empty-home'),
+        chatStreamWrap: document.getElementById('chat-stream-wrap'),
+        chatStream: document.getElementById('chat-stream'),
+        branchStrip: document.getElementById('branch-strip'),
+        composerInput: document.getElementById('composer-input'),
+        slashMenu: document.getElementById('slash-menu'),
+        slashList: document.getElementById('slash-list'),
+        modeLabel: document.getElementById('mode-label'),
+        modelLabel: document.getElementById('model-label'),
+        termPanel: document.getElementById('term-panel'),
+        termOutput: document.getElementById('term-output'),
+        termInput: document.getElementById('term-input'),
+        termForm: document.getElementById('term-form'),
+        feedList: document.getElementById('feed-list'),
+        ideasList: document.getElementById('ideas-list'),
+        schedList: document.getElementById('sched-list'),
+        filesListView: document.getElementById('files-list-view'),
+        filesDiffView: document.getElementById('files-diff-view'),
+        filesRows: document.getElementById('files-rows'),
+        fileDiffBox: document.getElementById('file-diff-box'),
+        skillsList: document.getElementById('skills-list'),
+        toast: document.getElementById('toast')
+      };
+
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.style.opacity = '1';
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { el.toast.style.opacity = '0'; }, 1900);
+      }
+
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function fmtText(s) {
+        return esc(s).replace(/`([^`]+)`/g, '<span class="mono text-[12px] px-1.5 py-0.5 rounded-md" style="background:var(--card-2);color:var(--text);">$1</span>');
+      }
+
+      function getSession() {
+        return state.sessions.find(s => s.id === state.activeSessionId) || state.sessions[0];
+      }
+
+      function openDrawer(open) {
+        el.drawer.style.transform = open ? 'translateX(0)' : 'translateX(-100%)';
+        el.drawerBackdrop.classList.toggle('hidden', !open);
+      }
+
+      function closeOverlays() {
+        ['overlay-skills', 'overlay-browser', 'overlay-api'].forEach(id => {
+          document.getElementById(id).classList.add('hidden');
+        });
+      }
+
+      function openOverlay(name) {
+        openDrawer(false);
+        closeOverlays();
+        const node = document.getElementById('overlay-' + name);
+        if (node) node.classList.remove('hidden');
+        if (name === 'skills') renderSkills();
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        closeOverlays();
+        ['chat', 'feed', 'ideas', 'schedule', 'files'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        });
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          b.dataset.active = String(b.dataset.tab === tab);
+        });
+        if (tab === 'feed') renderFeed();
+        if (tab === 'ideas') renderIdeas();
+        if (tab === 'schedule') renderSchedule();
+        if (tab === 'files') {
+          el.filesListView.classList.remove('hidden');
+          el.filesDiffView.classList.add('hidden');
+          renderFilesList();
+        }
+      }
+
+      function renderDrawerSessions() {
+        const q = (el.sessionSearch.value || '').trim().toLowerCase();
+        const filtered = state.sessions.filter(s =>
+          !q || s.title.toLowerCase().includes(q) || s.project.toLowerCase().includes(q)
+        );
+        el.drawerSessions.innerHTML = filtered.length === 0
+          ? `<div class="px-3 py-4 text-[12px]" style="color:var(--muted);">No sessions found</div>`
+          : filtered.map(s => {
+              const active = s.id === state.activeSessionId;
+              return `
+                <button data-sid="${s.id}" class="sess-item w-full px-3 py-2.5 rounded-xl text-left transition" style="background:${active ? 'var(--card-2)' : 'transparent'};">
+                  <div class="text-[13px] font-medium truncate" style="color:${active ? 'var(--text)' : 'var(--text-sec)'};">${esc(s.title)}</div>
+                  <div class="text-[11px] mt-0.5 truncate" style="color:var(--muted);">${esc(s.project)} · ${esc(s.time)}</div>
+                </button>
+              `;
+            }).join('');
+      }
+
+      function renderDiffHtml(diffObj, showExpander, tidx) {
+        const lines = diffObj.lines || [];
+        const visible = (!showExpander || diffObj.expanded) ? lines : lines.slice(0, 4);
+        const hiddenCount = lines.length - visible.length;
+        return `
+          <div class="m-card overflow-hidden">
+            <div class="px-3.5 py-2 border-b flex items-center justify-between text-[11px] mono" style="background: var(--card-2); border-color: var(--border); color: var(--text-sec);">
+              <span class="truncate">${esc(diffObj.file || 'diff')}</span>
+              <span style="color: var(--green);">+${lines.filter(x => x.t === 'add').length}</span>
+            </div>
+            <div id="diff-lines-${tidx}" class="mono text-[11.5px] leading-5 overflow-x-auto">
+              ${visible.map(l => {
+                const bg = l.t === 'add' ? 'var(--diff-add-bg)' : l.t === 'del' ? 'var(--diff-del-bg)' : 'transparent';
+                const col = l.t === 'add' ? 'var(--diff-add-ink)' : l.t === 'del' ? 'var(--diff-del-ink)' : 'var(--text-sec)';
+                const sign = l.t === 'add' ? '+' : l.t === 'del' ? '-' : ' ';
+                return `<div class="px-3 py-0.5 flex gap-2.5" style="background:${bg}; color:${col};"><span class="w-4 text-right select-none opacity-50">${l.n}</span><span class="select-none">${sign}</span><span class="whitespace-pre">${esc(l.s)}</span></div>`;
+              }).join('')}
+            </div>
+            ${showExpander && lines.length > 4 ? `
+              <button data-tidx="${tidx}" class="toggle-diff w-full py-2.5 text-center text-[11.5px] font-medium border-t" style="border-color: var(--border); color: var(--muted);">
+                ${diffObj.expanded ? 'Hide diff' : `Show full diff (${hiddenCount} more lines)`}
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      function renderWizard(turn, tIdx) {
+        const w = turn.wizard;
+        if (!w) return '';
+        if (w.done) {
+          return `
+            <div class="m-card px-3.5 py-2.5 flex items-center gap-2 text-[12px] card-in">
+              <span style="color: var(--green);">✓</span>
+              <span class="truncate" style="color: var(--text-sec);">${Object.values(w.answers).map(esc).join(' · ')}</span>
+            </div>
+          `;
+        }
+        const q = w.questions[w.step];
+        const sel = w.answers[q.id] || '';
+        const dots = w.questions.map((_, i) => `<span class="h-1 flex-1 rounded-full" style="background:${i <= w.step ? 'var(--accent)' : 'var(--border-strong)'};"></span>`).join('');
+        return `
+          <div class="m-card p-4 space-y-3 card-in">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-[11px]" style="color: var(--muted);">
+                <span>Step ${w.step + 1} of ${w.questions.length}</span>
+                <span>Tap to select</span>
+              </div>
+              <div class="flex gap-1.5">${dots}</div>
+            </div>
+            <div class="text-[14.5px] font-semibold">${esc(q.title)}</div>
+            <div class="space-y-2">
+              ${q.options.map(o => `
+                <button data-tidx="${tIdx}" data-qid="${q.id}" data-val="${esc(o.label)}" class="wiz-opt opt-card w-full p-3 flex items-center gap-3 text-left active:scale-[0.99] transition" data-selected="${sel === o.label}">
+                  <span class="w-6 h-6 rounded-full shrink-0 flex items-center justify-center mono text-[11px] font-semibold" style="background:${sel === o.label ? 'var(--accent)' : 'var(--card-2)'}; color:${sel === o.label ? '#ffffff' : 'var(--text-sec)'};">${sel === o.label ? '✓' : o.k}</span>
+                  <div class="min-w-0">
+                    <div class="text-[13px] font-medium">${esc(o.label)}</div>
+                    <div class="text-[11px] mt-0.5" style="color: var(--muted);">${esc(o.desc)}</div>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+            <button data-tidx="${tIdx}" class="wiz-next w-full py-2.5 rounded-xl text-[13px] font-semibold active:scale-[0.98] transition" style="background: var(--accent); color: #ffffff;">
+              ${w.step === w.questions.length - 1 ? 'Start Building' : 'Continue'}
+            </button>
+          </div>
+        `;
+      }
+
+      function renderChat() {
+        const sess = getSession();
+        el.topTitle.textContent = sess.title;
+        el.topProject.textContent = sess.project;
+
+        const isEmpty = sess.turns.length === 0;
+        el.emptyHome.classList.toggle('hidden', !isEmpty);
+        el.chatStreamWrap.classList.toggle('hidden', isEmpty);
+        el.branchStrip.classList.toggle('hidden', isEmpty);
+        el.tabChat.classList.toggle('glow-home', isEmpty);
+        el.tabChat.classList.toggle('glow-chat', !isEmpty);
+
+        if (isEmpty) return;
+
+        el.chatStream.innerHTML = sess.turns.map((turn, tIdx) => {
+          // Right-aligned clean mobile user bubble (with optional attached files)
+          const attHtml = (turn.attachments && turn.attachments.length)
+            ? `<div class="flex flex-wrap gap-1.5 mb-1.5">${turn.attachments.map(a => `
+                <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] mono" style="background: var(--card); border: 1px solid var(--border); color: var(--text-sec);">
+                  <span class="text-[9.5px] font-semibold px-1 rounded" style="background: var(--accent-soft); color: var(--accent);">${esc(a.ext)}</span>
+                  <span class="truncate max-w-[140px]">${esc(a.name)}</span>
+                  <span style="color: var(--muted);">${esc(a.size)}</span>
+                </span>
+              `).join('')}</div>`
+            : '';
+          let html = `
+            <div class="flex justify-end">
+              <div class="max-w-[86%] px-3.5 py-2.5 rounded-2xl rounded-br-md text-[13.5px] leading-5" style="background: var(--user-bubble); color: var(--text);">
+                ${attHtml}${esc(turn.prompt)}
+              </div>
+            </div>
+          `;
+
+          // 1. Collapsed-by-default Thinking Pill (NEVER opens unless user clicks)
+          if (turn.thinking) {
+            const th = turn.thinking;
+            html += `
+              <div class="space-y-1.5">
+                <button data-tidx="${tIdx}" class="toggle-think inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-[12px] select-none active:scale-95 transition" style="background: var(--card); border-color: var(--border); color: var(--text-sec);">
+                  ${th.active
+                    ? `<svg class="spin w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="rgba(232,115,74,0.22)" stroke-width="1.8"/><path d="M8 2.5A5.5 5.5 0 0 1 13.5 8" stroke="#e8734a" stroke-width="1.8" stroke-linecap="round"/></svg>`
+                    : `<svg class="chev w-3.5 h-3.5 shrink-0" data-open="${th.open}" viewBox="0 0 16 16" fill="none" style="color: var(--muted);"><path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+                  <span class="${th.active ? 'text-shimmer font-medium' : 'font-medium'}">${th.active ? 'Thinking' : 'Thought for ' + esc(th.duration)}</span>
+                  ${th.active ? `<span id="live-timer-${turn.id}" class="mono text-[11px]" style="color: var(--muted);">${esc(th.duration)}</span>` : ''}
+                  ${th.active ? `<svg class="chev w-3 h-3 shrink-0" data-open="${th.open}" viewBox="0 0 16 16" fill="none" style="color: var(--muted);"><path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ''}
+                </button>
+                <div class="accordion" data-open="${th.open}">
+                  <div>
+                    <div class="m-card px-3.5 py-2.5 text-[12px] leading-5 whitespace-pre-wrap" style="color: var(--text-sec);">${esc(th.text)}</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+
+          // 2. Clean Boxed File & Work Cards (with live shimmer progress bar while active)
+          if (turn.steps && turn.steps.length) {
+            html += `<div class="space-y-2">${turn.steps.map((st, sIdx) => `
+              <div class="m-card overflow-hidden relative">
+                <button data-tidx="${tIdx}" data-sidx="${sIdx}" class="toggle-step w-full px-3.5 py-3 flex items-center gap-3 text-left active:opacity-85 transition">
+                  <span class="w-7 h-7 rounded-xl shrink-0 flex items-center justify-center mono text-[10px] font-semibold" style="background: ${st.running ? 'var(--accent-soft)' : 'var(--green-soft)'}; color: ${st.running ? 'var(--accent)' : 'var(--green)'};">
+                    ${st.running
+                      ? `<svg class="spin w-3.5 h-3.5" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="rgba(232,115,74,0.25)" stroke-width="1.8"/><path d="M8 2.5A5.5 5.5 0 0 1 13.5 8" stroke="#e8734a" stroke-width="1.8" stroke-linecap="round"/></svg>`
+                      : '✓'}
+                  </span>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-[12.5px] shrink-0 ${st.running ? 'text-shimmer font-semibold' : 'font-medium'}" style="${st.running ? '' : 'color: var(--text-sec);'}">${esc(st.verb)}</span>
+                      <span class="mono text-[12px] truncate" style="color: var(--text);">${esc(st.target)}</span>
+                    </div>
+                  </div>
+                  ${st.meta ? `<span id="step-meta-${turn.id}-${sIdx}" class="mono text-[11px] px-2 py-0.5 rounded-full shrink-0" style="background: ${st.running ? 'var(--accent-soft)' : 'var(--card-2)'}; color: ${st.running ? 'var(--accent)' : 'var(--text-sec)'};">${esc(st.meta)}</span>` : ''}
+                  <svg class="chev w-3.5 h-3.5 shrink-0" data-open="${!!st.open}" viewBox="0 0 16 16" fill="none" style="color: var(--muted);">
+                    <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                ${st.running ? `<div class="h-[2px] w-full relative overflow-hidden progress-bar-run" style="background: var(--border);"></div>` : ''}
+                <div class="accordion" data-open="${!!st.open}">
+                  <div>
+                    <pre class="m-0 px-3.5 py-2.5 border-t mono text-[11.5px] leading-5 whitespace-pre-wrap overflow-x-auto" style="background: var(--bg); border-color: var(--border); color: var(--text-sec);">${esc(st.output || 'Working...')}</pre>
+                  </div>
+                </div>
+              </div>
+            `).join('')}</div>`;
+          }
+
+          if (turn.notConnected) {
+            html += `
+              <div class="m-card p-4 space-y-2.5" style="border-color: rgba(240,113,113,0.35);">
+                <div class="flex items-center gap-2 text-[13px] font-semibold" style="color: #f07171;">
+                  <span>● API not connected</span>
+                </div>
+                <p class="text-[12.5px] leading-5 m-0" style="color: var(--text-sec);">
+                  ${esc(turn.errorMsg || 'Add your custom API Base URL and key in Connect / API to start chatting with your real model.')}
+                </p>
+                <button type="button" class="open-api-shortcut px-3.5 py-2 rounded-xl text-[12px] font-semibold active:scale-95 transition" style="background: var(--accent); color: #ffffff;">Open Connect / API</button>
+              </div>
+            `;
+          }
+
+          if (turn.diffBlock) html += renderDiffHtml(turn.diffBlock, true, tIdx);
+          if (turn.wizard) html += renderWizard(turn, tIdx);
+
+          if (turn.previewHtml) {
+            html += `
+              <div class="m-card overflow-hidden">
+                <div class="px-3.5 py-2 border-b flex items-center justify-between text-[11.5px]" style="background: var(--card-2); border-color: var(--border);">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--green);"></span>
+                    <span class="mono truncate" style="color: var(--text);">Preview · ${esc(turn.previewName || 'index.html')}</span>
+                  </div>
+                  <button type="button" data-prev-tidx="${tIdx}" class="open-full-preview text-[11px] font-medium shrink-0 ml-2" style="color: var(--accent);">Full screen</button>
+                </div>
+                <iframe sandbox="allow-scripts" class="w-full h-64 bg-white border-0 block" srcdoc="${esc(turn.previewHtml)}"></iframe>
+              </div>
+            `;
+          }
+
+          if (turn.response || turn.streaming) {
+            html += `<div id="resp-text-${turn.id}" class="text-[13.5px] leading-6 px-0.5 whitespace-pre-wrap" style="color: var(--text-sec);">${fmtText(turn.response || '')}${turn.streaming ? '<span class="inline-block w-1.5 h-4 align-middle ml-0.5 cursor-blink" style="background:var(--accent);"></span>' : ''}</div>`;
+          }
+
+          return `<article class="space-y-3">${html}</article>`;
+        }).join('');
+
+        el.chatStreamWrap.scrollTop = el.chatStreamWrap.scrollHeight;
+      }
+
+      function updateSlashMenu() {
+        const val = el.composerInput.value;
+        if (!val.startsWith('/')) { el.slashMenu.classList.add('hidden'); return; }
+        const q = val.slice(1).toLowerCase();
+        const all = [
+          ...state.skills.map(s => ({ name: s.name, desc: s.desc })),
+          ...BUILTIN_COMMANDS
+        ].filter(c => c.name.toLowerCase().includes(q));
+        if (!all.length) { el.slashMenu.classList.add('hidden'); return; }
+        el.slashList.innerHTML = all.map(c => `
+          <button data-cmd="/${esc(c.name)}" class="slash-row w-full px-3.5 py-2.5 flex items-baseline justify-between gap-3 text-left active:opacity-80">
+            <span class="text-[13px] font-medium shrink-0" style="color: var(--text);">${esc(c.name)}</span>
+            <span class="text-[11.5px] truncate" style="color: var(--muted);">${esc(c.desc)}</span>
+          </button>
+        `).join('');
+        el.slashMenu.classList.remove('hidden');
+      }
+
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+      // ==================== CLOUD LINUX CLAUDE CODE HARNESS CLIENT ====================
+      let cloudHarness = { url: '', token: '', online: false, claudeVersion: '', agents: [] };
+      let liveTermWs = null;
+      try {
+        const sc = JSON.parse(localStorage.getItem('studio_cloud_harness_v1') || 'null');
+        if (sc && sc.url) { cloudHarness.url = sc.url; cloudHarness.token = sc.token || ''; }
+      } catch (_) {}
+
+      const harnessEl = {
+        url: document.getElementById('cloud-backend-url'),
+        token: document.getElementById('cloud-backend-token'),
+        badge: document.getElementById('harness-badge'),
+        btn: document.getElementById('btn-check-harness')
+      };
+      if (harnessEl.url) harnessEl.url.value = cloudHarness.url;
+      if (harnessEl.token) harnessEl.token.value = cloudHarness.token;
+
+      function harnessHeaders(extra = {}) {
+        const h = { ...extra };
+        if (cloudHarness.token) h['X-Studio-Token'] = cloudHarness.token;
+        return h;
+      }
+
+      async function checkCloudHarness() {
+        const raw = (harnessEl.url.value || '').trim().replace(/\/+$/, '');
+        const tok = (harnessEl.token.value || '').trim();
+        cloudHarness.url = raw;
+        cloudHarness.token = tok;
+        try { localStorage.setItem('studio_cloud_harness_v1', JSON.stringify({ url: raw, token: tok })); } catch (_) {}
+
+        if (!raw) {
+          cloudHarness.online = false;
+          harnessEl.badge.textContent = 'Direct API mode';
+          harnessEl.badge.style.background = 'var(--card-2)';
+          harnessEl.badge.style.color = 'var(--muted)';
+          showToast('Using direct custom API mode');
+          return;
+        }
+        harnessEl.btn.textContent = '...';
+        try {
+          const resp = await fetch(raw + '/api/health', { headers: harnessHeaders() });
+          const j = await resp.json();
+          if (resp.ok && j.ok) {
+            cloudHarness.online = true;
+            cloudHarness.claudeVersion = j.claudeVersion || 'ready';
+            cloudHarness.agents = j.agents || [];
+            harnessEl.badge.textContent = 'Claude · ' + (cloudHarness.agents.length || 4) + ' agents';
+            harnessEl.badge.style.background = 'var(--green-soft)';
+            harnessEl.badge.style.color = 'var(--green)';
+            showToast('Connected to Claude Code (' + cloudHarness.claudeVersion + ')');
+          } else {
+            throw new Error('Offline');
+          }
+        } catch (_) {
+          cloudHarness.online = false;
+          harnessEl.badge.textContent = 'Offline';
+          harnessEl.badge.style.background = 'rgba(240,113,113,0.14)';
+          harnessEl.badge.style.color = '#f07171';
+          showToast('Cloud Linux server not reachable');
+        } finally {
+          harnessEl.btn.textContent = 'Connect';
+        }
+      }
+      if (harnessEl.btn) harnessEl.btn.addEventListener('click', checkCloudHarness);
+
+      async function streamFromCloudClaude(turn, sess, activeProv, text) {
+        const resp = await fetch(cloudHarness.url + '/api/chat', {
+          method: 'POST',
+          headers: harnessHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({
+            prompt: text,
+            claudeSessionId: sess.claudeSessionId || '',
+            mode: MODES[state.modeIdx],
+            provider: {
+              url: activeProv.url,
+              key: activeProv.key,
+              model: activeProv.model,
+              format: activeProv.format || 'auto'
+            }
+          })
+        });
+        if (!resp.ok || !resp.body) throw new Error('Cloud Linux backend returned HTTP ' + resp.status);
+
+        const reader = resp.body.getReader();
+        const dec = new TextDecoder();
+        let buf = '';
+        let curEvent = 'message';
+        turn.streaming = true;
+        renderChat();
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split('\n');
+          buf = lines.pop() || '';
+          for (const line of lines) {
+            if (line.startsWith('event:')) {
+              curEvent = line.slice(6).trim();
+            } else if (line.startsWith('data:')) {
+              let data = {};
+              try { data = JSON.parse(line.slice(5).trim()); } catch (_) { continue; }
+              if (curEvent === 'session' && data.claudeSessionId) {
+                sess.claudeSessionId = data.claudeSessionId;
+              } else if (curEvent === 'thinking' && data.text) {
+                turn.thinking.text = (turn.thinking.text ? turn.thinking.text + '\n' : '') + data.text;
+              } else if (curEvent === 'tool') {
+                const verb = data.subagent ? ('Agent @' + data.subagent) : (data.name || 'Tool');
+                turn.steps.push({
+                  ext: 'CC',
+                  verb,
+                  target: data.target || '',
+                  meta: 'done',
+                  running: false,
+                  open: false,
+                  output: verb + ' ' + (data.target || '')
+                });
+                renderChat();
+              } else if (curEvent === 'preview' && data.html) {
+                turn.previewHtml = data.html;
+                turn.previewName = data.name || 'index.html';
+                renderChat();
+              } else if (curEvent === 'text' && data.text) {
+                turn.response = (turn.response ? turn.response + '\n' : '') + data.text;
+                const rn = document.getElementById('resp-text-' + turn.id);
+                if (rn) {
+                  rn.innerHTML = fmtText(turn.response);
+                  el.chatStreamWrap.scrollTop = el.chatStreamWrap.scrollHeight;
+                } else {
+                  renderChat();
+                }
+              } else if (curEvent === 'error' && data.message) {
+                throw new Error(data.message);
+              }
+            }
+          }
+        }
+        turn.streaming = false;
+      }
+
+      const SYSTEM_PROMPT = [
+        'You are Your Studio, a smart, helpful AI coding assistant running inside an Android coding studio.',
+        'RULES:',
+        '1. If the user is just chatting, greeting (like "hi", "hey", "hello"), or asking a normal question, reply naturally and concisely in plain text. NEVER create files or write code unless the user asks you to build, create, edit, or fix something.',
+        '2. When the user asks you to build or edit code/apps, wrap each created or updated file in:',
+        '<file path="filename.ext">FULL FILE CONTENT HERE</file>',
+        'For web apps or UIs, produce a complete self-contained <file path="index.html">...</file> so it renders cleanly in the inline Preview box.',
+        '3. Keep explanations brief and clear.'
+      ].join('\n');
+
+      function normalizeBaseUrl(rawUrl) {
+        return (rawUrl || '').trim().replace(/\/+$/, '');
+      }
+
+      function detectAnthropic(url, format) {
+        if (format === 'anthropic') return true;
+        if (format === 'openai') return false;
+        const u = (url || '').toLowerCase();
+        return u.includes('anthropic.com') || u.includes('/anthropic');
+      }
+
+      function parseAiResponse(rawText) {
+        let thinking = '';
+        let cleaned = String(rawText || '');
+
+        // Extract <think> or <thinking> blocks if model emits them
+        const thinkMatch = cleaned.match(/<(?:think|thinking)>([\s\S]*?)<\/(?:think|thinking)>/i);
+        if (thinkMatch) {
+          thinking = thinkMatch[1].trim();
+          cleaned = cleaned.replace(thinkMatch[0], '').trim();
+        }
+
+        // Extract <file path="...">...</file> blocks
+        const files = [];
+        const fileRe = /<file\s+path=["']([^"']+)["']>([\s\S]*?)<\/file>/gi;
+        let m;
+        while ((m = fileRe.exec(cleaned)) !== null) {
+          files.push({ name: m[1].trim(), content: m[2].trim() });
+        }
+        cleaned = cleaned.replace(fileRe, '').trim();
+
+        // Fallback: if no <file> tags, check for a standalone ```html code block for Preview
+        let previewHtml = '';
+        let previewName = 'index.html';
+        const htmlFile = files.find(f => /\.html?$/i.test(f.name));
+        if (htmlFile) {
+          previewHtml = htmlFile.content;
+          previewName = htmlFile.name;
+        } else {
+          const fence = cleaned.match(/```html\s*([\s\S]*?)```/i);
+          if (fence && fence[1].includes('<')) {
+            previewHtml = fence[1].trim();
+            previewName = 'preview.html';
+          }
+        }
+
+        return { thinking, files, previewHtml, previewName, text: cleaned || (files.length ? 'Created ' + files.map(f => '`' + f.name + '`').join(', ') + '.' : '') };
+      }
+
+      async function callRealProviderApi(provider, historyMsgs) {
+        const base = normalizeBaseUrl(provider.url);
+        const isAnth = detectAnthropic(base, provider.format || 'auto');
+        const ctrl = new AbortController();
+        const timeoutId = setTimeout(() => ctrl.abort(), 90000);
+
+        try {
+          if (isAnth) {
+            const endpoint = base.endsWith('/messages') ? base : (base.endsWith('/v1') ? base + '/messages' : base + '/v1/messages');
+            const resp = await fetch(endpoint, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-api-key': provider.key || '',
+                'anthropic-version': '2023-06-01',
+                'anthropic-dangerous-direct-browser-access': 'true'
+              },
+              body: JSON.stringify({
+                model: provider.model,
+                max_tokens: 4096,
+                system: SYSTEM_PROMPT,
+                messages: historyMsgs
+              }),
+              signal: ctrl.signal
+            });
+            clearTimeout(timeoutId);
+            const raw = await resp.text();
+            if (!resp.ok) throw new Error(humanApiError(resp.status, raw));
+            const json = JSON.parse(raw);
+            const blocks = Array.isArray(json.content) ? json.content : [];
+            const thinkTxt = blocks.filter(b => b.type === 'thinking').map(b => b.thinking || '').join('\n');
+            const msgTxt = blocks.filter(b => b.type === 'text').map(b => b.text || '').join('\n');
+            return { text: msgTxt, reasoning: thinkTxt };
+          } else {
+            const endpoint = base.endsWith('/chat/completions') ? base : (base.endsWith('/v1') ? base + '/chat/completions' : base + '/v1/chat/completions');
+            const resp = await fetch(endpoint, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + (provider.key || '')
+              },
+              body: JSON.stringify({
+                model: provider.model,
+                messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...historyMsgs]
+              }),
+              signal: ctrl.signal
+            });
+            clearTimeout(timeoutId);
+            const raw = await resp.text();
+            if (!resp.ok) throw new Error(humanApiError(resp.status, raw));
+            const json = JSON.parse(raw);
+            const msg = json.choices && json.choices[0] && json.choices[0].message ? json.choices[0].message : {};
+            return { text: msg.content || '', reasoning: msg.reasoning_content || '' };
+          }
+        } catch (err) {
+          clearTimeout(timeoutId);
+          if (err.name === 'AbortError') throw new Error('Timeout');
+          throw err;
+        }
+      }
+
+      function humanApiError(status, rawText) {
+        const l = String(rawText || '').toLowerCase();
+        if (status === 401 || status === 403 || l.includes('invalid api key') || l.includes('unauthorized') || l.includes('authentication')) return 'Wrong key';
+        if (status === 404 || l.includes('not found') || l.includes('model')) return 'Model or endpoint not found';
+        if (status === 429 || l.includes('rate limit') || l.includes('quota')) return 'Quota or rate limit reached';
+        if (l.includes('timeout')) return 'Timeout';
+        return 'Server not reachable';
+      }
+
+      async function sendMessage(raw) {
+        const atts = pendingAttachments.slice();
+        const text = raw.trim() || (atts.length ? 'Analyze uploaded file(s): ' + atts.map(a => a.name).join(', ') : '');
+        if (!text || state.isRunning) return;
+
+        pendingAttachments = [];
+        renderAttachPreview();
+        el.composerInput.value = '';
+        el.slashMenu.classList.add('hidden');
+        attachMenu.classList.add('hidden');
+
+        atts.forEach(a => {
+          state.files['uploads/' + a.name] = {
+            adds: 1, dels: 0,
+            diff: [{ n: 1, t: 'add', s: '// Uploaded ' + a.ext + ' (' + a.size + '): ' + a.name }]
+          };
+        });
+
+        const sess = getSession();
+        if (sess.turns.length === 0) {
+          sess.title = text.slice(0, 28);
+          sess.time = 'Now';
+          renderDrawerSessions();
+        }
+
+        const turn = { id: 't' + Date.now(), prompt: text, attachments: atts, thinking: null, steps: [], response: '' };
+        sess.turns.push(turn);
+
+        // Check if a real provider is configured
+        const activeProv = providers.find(p => p.id === activeProviderId);
+        if (!activeProv || !activeProv.url || !activeProv.model) {
+          turn.notConnected = true;
+          turn.errorMsg = 'No custom API connected yet. Open Connect / API, add your Base URL and key, and select a model.';
+          renderChat();
+          return;
+        }
+
+        state.isRunning = true;
+        const startMs = Date.now();
+        turn.thinking = { active: true, open: false, duration: '0.0s', text: 'Contacting ' + activeProv.name + ' (' + activeProv.model + ')...' };
+        renderChat();
+
+        const timerId = setInterval(() => {
+          const sec = ((Date.now() - startMs) / 1000).toFixed(1) + 's';
+          turn.thinking.duration = sec;
+          const tEl = document.getElementById('live-timer-' + turn.id);
+          if (tEl) tEl.textContent = sec;
+        }, 100);
+
+        // Build real conversation history for the model
+        const historyMsgs = [];
+        sess.turns.forEach(t => {
+          if (t.prompt) historyMsgs.push({ role: 'user', content: t.prompt });
+          if (t.response && !t.notConnected) historyMsgs.push({ role: 'assistant', content: t.response });
+        });
+
+        try {
+          if (cloudHarness.url) {
+            await streamFromCloudClaude(turn, sess, activeProv, text);
+            clearInterval(timerId);
+            turn.thinking.active = false;
+            turn.thinking.duration = ((Date.now() - startMs) / 1000).toFixed(1) + 's';
+            renderChat();
+            state.feed.unshift({ title: 'Claude Code · ' + text.slice(0, 30), project: sess.project, time: 'Just now' });
+            return;
+          }
+          const apiRes = await callRealProviderApi(activeProv, historyMsgs);
+          clearInterval(timerId);
+
+          const parsed = parseAiResponse(apiRes.text);
+          const combinedThink = [apiRes.reasoning, parsed.thinking].filter(Boolean).join('\n\n');
+          turn.thinking.active = false;
+          turn.thinking.duration = ((Date.now() - startMs) / 1000).toFixed(1) + 's';
+          turn.thinking.text = combinedThink || ('Model: ' + activeProv.model + ' via ' + activeProv.name);
+
+          // If the model actually created files, show them in clean boxes & update Files tab!
+          if (parsed.files.length > 0) {
+            parsed.files.forEach(f => {
+              const lines = f.content.split('\n');
+              const diffLines = lines.map((line, i) => ({ n: i + 1, t: 'add', s: line }));
+              state.files[f.name] = { adds: lines.length, dels: 0, diff: diffLines };
+              turn.steps.push({
+                ext: (f.name.split('.').pop() || 'TXT').toUpperCase().slice(0, 4),
+                verb: 'Created',
+                target: f.name,
+                meta: '+' + lines.length,
+                running: false,
+                open: false,
+                output: f.content
+              });
+            });
+          }
+
+          if (parsed.previewHtml) {
+            turn.previewHtml = parsed.previewHtml;
+            turn.previewName = parsed.previewName;
+          }
+
+          // Stream response directly into #resp-text without blinking
+          turn.streaming = true;
+          turn.response = '';
+          renderChat();
+
+          const respNode = document.getElementById('resp-text-' + turn.id);
+          const chunks = parsed.text.match(/.{1,12}/gs) || [parsed.text];
+          for (let i = 0; i < chunks.length; i++) {
+            turn.response += chunks[i];
+            if (respNode) {
+              respNode.innerHTML = fmtText(turn.response) + '<span class="inline-block w-1.5 h-4 align-middle ml-0.5 cursor-blink" style="background:var(--accent);"></span>';
+              el.chatStreamWrap.scrollTop = el.chatStreamWrap.scrollHeight;
+            }
+            await sleep(14);
+          }
+          turn.streaming = false;
+          if (respNode) respNode.innerHTML = fmtText(turn.response);
+          state.feed.unshift({ title: activeProv.name + ' · ' + text.slice(0, 30), project: sess.project, time: 'Just now' });
+        } catch (err) {
+          clearInterval(timerId);
+          turn.thinking = null;
+          turn.notConnected = true;
+          turn.errorMsg = (err && err.message ? err.message : 'Server not reachable') + ' — Check your Base URL, API key, or API Format in Connect / API.';
+          renderChat();
+        } finally {
+          state.isRunning = false;
+        }
+      }
+
+      async function runWizardBuild() {}
+
+      function renderFeed() {
+        el.feedList.innerHTML = state.feed.map(item => `
+          <div class="m-card px-4 py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[13px] font-medium truncate">${esc(item.title)}</div>
+              <div class="text-[11px] mt-0.5" style="color: var(--muted);">${esc(item.project)}</div>
+            </div>
+            <span class="text-[11px] shrink-0" style="color: var(--muted);">${esc(item.time)}</span>
+          </div>
+        `).join('');
+      }
+
+      function renderIdeas() {
+        el.ideasList.innerHTML = state.ideas.map(it => `
+          <div class="m-card px-4 py-3 flex items-center justify-between gap-3">
+            <span class="text-[13px]" style="color: var(--text-sec);">${esc(it.text)}</span>
+            <button data-idea="${esc(it.text)}" class="launch-idea text-[12px] font-semibold shrink-0" style="color: var(--accent);">Start</button>
+          </div>
+        `).join('');
+      }
+
+      function renderSchedule() {
+        el.schedList.innerHTML = state.schedules.map((sc, i) => `
+          <div class="m-card px-4 py-3 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-[13px] font-medium">${esc(sc.title)}</div>
+              <div class="text-[11px] mt-0.5" style="color: var(--muted);">${esc(sc.cron)}</div>
+            </div>
+            <button data-si="${i}" class="toggle-sched w-11 h-6 rounded-full p-0.5 transition" style="background:${sc.enabled ? 'var(--accent)' : 'var(--card-2)'};">
+              <span class="block w-5 h-5 rounded-full bg-white transition-transform" style="transform:translateX(${sc.enabled ? '20px' : '0'});"></span>
+            </button>
+          </div>
+        `).join('');
+      }
+
+      async function renderFilesList() {
+        if (cloudHarness.url) {
+          el.filesRows.innerHTML = '<div class="m-card p-4 text-[12px]" style="color:var(--muted);">Loading /workspace files...</div>';
+          try {
+            const resp = await fetch(cloudHarness.url + '/api/files', { headers: harnessHeaders() });
+            const j = await resp.json();
+            if (resp.ok && Array.isArray(j.files)) {
+              el.filesRows.innerHTML = j.files.length === 0
+                ? '<div class="m-card p-4 text-[12px]" style="color:var(--muted);">Workspace is empty.</div>'
+                : j.files.map(name => `
+                    <button data-fname="${esc(name)}" data-remote="1" class="file-row m-card w-full px-4 py-3.5 flex items-center justify-between text-left active:scale-[0.99] transition">
+                      <span class="mono text-[12.5px] truncate">${esc(name)}</span>
+                      <span class="mono text-[10.5px] shrink-0 ml-3" style="color: var(--muted);">cloud</span>
+                    </button>
+                  `).join('');
+              return;
+            }
+          } catch (_) {}
+        }
+        el.filesRows.innerHTML = Object.entries(state.files).map(([name, info]) => `
+          <button data-fname="${esc(name)}" class="file-row m-card w-full px-4 py-3.5 flex items-center justify-between text-left active:scale-[0.99] transition">
+            <span class="mono text-[12.5px] truncate">${esc(name)}</span>
+            <span class="mono text-[11px] shrink-0 ml-3" style="color: var(--muted);">+${info.adds} -${info.dels}</span>
+          </button>
+        `).join('');
+      }
+
+      function renderSkills() {
+        if (!state.skills.length) {
+          el.skillsList.innerHTML = `<div class="m-card p-8 text-center text-[12.5px]" style="color: var(--muted);">No skills yet. Tap Upload skill to add one — it will appear in your / menu.</div>`;
+          return;
+        }
+        el.skillsList.innerHTML = state.skills.map(sk => `
+          <div class="m-card px-4 py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="mono text-[12.5px] font-medium">/${esc(sk.name)}</div>
+              <div class="text-[11.5px] mt-0.5 truncate" style="color: var(--muted);">${esc(sk.desc)}</div>
+            </div>
+            <button data-del-sk="${sk.id}" class="del-sk text-[11.5px] shrink-0" style="color: var(--muted);">Remove</button>
+          </div>
+        `).join('');
+      }
+
+      function renderTerm() {
+        el.termOutput.innerHTML = state.termLines.map(l => `<div class="whitespace-pre-wrap" style="color: #d6d3cd;">${esc(l)}</div>`).join('');
+        el.termOutput.scrollTop = el.termOutput.scrollHeight;
+      }
+
+      // Listeners
+      document.getElementById('btn-drawer').addEventListener('click', () => openDrawer(true));
+      document.getElementById('btn-close-drawer').addEventListener('click', () => openDrawer(false));
+      el.drawerBackdrop.addEventListener('click', () => openDrawer(false));
+      el.sessionSearch.addEventListener('input', renderDrawerSessions);
+
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', state.theme);
+        showToast(state.theme === 'dark' ? 'Obsidian Dark' : 'Alabaster Light');
+      });
+
+      document.getElementById('btn-new-session').addEventListener('click', () => {
+        const id = 's' + Date.now();
+        state.sessions.unshift({ id, title: 'Your Studio', project: 'android-studio', time: 'Now', turns: [] });
+        state.activeSessionId = id;
+        switchTab('chat');
+        renderDrawerSessions();
+        renderChat();
+        openDrawer(false);
+      });
+
+      el.drawerSessions.addEventListener('click', (e) => {
+        const row = e.target.closest('.sess-item');
+        if (!row) return;
+        state.activeSessionId = row.dataset.sid;
+        switchTab('chat');
+        renderDrawerSessions();
+        renderChat();
+        openDrawer(false);
+      });
+
+      document.querySelectorAll('.drawer-nav').forEach(b => b.addEventListener('click', () => openOverlay(b.dataset.overlay)));
+      document.querySelectorAll('.close-overlay').forEach(b => b.addEventListener('click', closeOverlays));
+      document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.querySelectorAll('.home-chip').forEach(b => b.addEventListener('click', () => sendMessage(b.dataset.prompt)));
+
+      el.composerInput.addEventListener('input', updateSlashMenu);
+      el.composerInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(el.composerInput.value); }
+      });
+      document.getElementById('btn-send').addEventListener('click', () => sendMessage(el.composerInput.value));
+      document.getElementById('btn-plus').addEventListener('click', () => {
+        el.slashMenu.classList.add('hidden');
+        attachMenu.classList.toggle('hidden');
+      });
+
+      el.slashList.addEventListener('click', (e) => {
+        const row = e.target.closest('.slash-row');
+        if (!row) return;
+        el.composerInput.value = row.dataset.cmd + ' ';
+        el.slashMenu.classList.add('hidden');
+        el.composerInput.focus();
+      });
+
+      document.getElementById('btn-mode').addEventListener('click', () => {
+        state.modeIdx = (state.modeIdx + 1) % MODES.length;
+        el.modeLabel.textContent = MODES[state.modeIdx];
+        showToast('Mode: ' + MODES[state.modeIdx]);
+      });
+      document.getElementById('btn-model').addEventListener('click', () => {
+        openOverlay('api');
+        renderProviders();
+        const sec = document.getElementById('settings-models-section');
+        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      el.chatStream.addEventListener('click', (e) => {
+        const apiShort = e.target.closest('.open-api-shortcut');
+        if (apiShort) { openOverlay('api'); renderProviders(); return; }
+        const fullPrev = e.target.closest('.open-full-preview');
+        if (fullPrev) {
+          const t = getSession().turns[Number(fullPrev.dataset.prevTidx)];
+          if (t && t.previewHtml) {
+            const stage = document.querySelector('#overlay-browser .flex-1.p-5');
+            if (stage) {
+              stage.className = 'flex-1 p-0 bg-white';
+              stage.innerHTML = `<iframe sandbox="allow-scripts" class="w-full h-full border-0 block" srcdoc="${esc(t.previewHtml)}"></iframe>`;
+            }
+            openOverlay('browser');
+          }
+          return;
+        }
+        const th = e.target.closest('.toggle-think');
+        if (th) {
+          const t = getSession().turns[Number(th.dataset.tidx)];
+          if (t && t.thinking) { t.thinking.open = !t.thinking.open; renderChat(); }
+          return;
+        }
+        const st = e.target.closest('.toggle-step');
+        if (st) {
+          const t = getSession().turns[Number(st.dataset.tidx)];
+          const s = t && t.steps[Number(st.dataset.sidx)];
+          if (s) { s.open = !s.open; renderChat(); }
+          return;
+        }
+        const df = e.target.closest('.toggle-diff');
+        if (df) {
+          const t = getSession().turns[Number(df.dataset.tidx)];
+          if (t && t.diffBlock) { t.diffBlock.expanded = !t.diffBlock.expanded; renderChat(); }
+          return;
+        }
+        const wo = e.target.closest('.wiz-opt');
+        if (wo) {
+          const t = getSession().turns[Number(wo.dataset.tidx)];
+          if (t && t.wizard) { t.wizard.answers[wo.dataset.qid] = wo.dataset.val; renderChat(); }
+          return;
+        }
+        const wn = e.target.closest('.wiz-next');
+        if (wn) {
+          const t = getSession().turns[Number(wn.dataset.tidx)];
+          if (!t || !t.wizard) return;
+          const q = t.wizard.questions[t.wizard.step];
+          if (!t.wizard.answers[q.id]) t.wizard.answers[q.id] = q.options[0].label;
+          if (t.wizard.step < t.wizard.questions.length - 1) {
+            t.wizard.step++;
+            renderChat();
+          } else {
+            t.wizard.done = true;
+            renderChat();
+            runWizardBuild(t);
+          }
+        }
+      });
+
+      function toggleTerm(show) {
+        openDrawer(false);
+        switchTab('chat');
+        el.termPanel.classList.toggle('hidden', !show);
+        if (show) { connectLiveTerminal(); renderTerm(); el.termInput.focus(); }
+      }
+      document.getElementById('btn-open-term-inline').addEventListener('click', () => toggleTerm(true));
+      document.getElementById('btn-drawer-term').addEventListener('click', () => toggleTerm(true));
+      document.getElementById('btn-close-term').addEventListener('click', () => el.termPanel.classList.add('hidden'));
+      function connectLiveTerminal() {
+        if (!cloudHarness.url) return;
+        if (liveTermWs && liveTermWs.readyState <= 1) return;
+        try {
+          const wsUrl = cloudHarness.url.replace(/^http/i, 'ws') + '/ws/terminal';
+          liveTermWs = new WebSocket(wsUrl);
+          liveTermWs.onopen = () => { state.termLines.push('[Connected to Cloud Linux Ubuntu shell]'); renderTerm(); };
+          liveTermWs.onmessage = (ev) => { state.termLines.push(String(ev.data || '').trimEnd()); renderTerm(); };
+          liveTermWs.onerror = () => { state.termLines.push('[Terminal WS offline — check Cloud Linux Harness URL]'); renderTerm(); };
+        } catch (_) {}
+      }
+
+      el.termForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const cmd = el.termInput.value.trim();
+        if (!cmd) return;
+        el.termInput.value = '';
+        if (cmd === 'clear') { state.termLines = []; renderTerm(); return; }
+        state.termLines.push('$ ' + cmd);
+        renderTerm();
+        if (cloudHarness.url) {
+          connectLiveTerminal();
+          if (liveTermWs && liveTermWs.readyState === 1) { liveTermWs.send(cmd); return; }
+        }
+        if (cmd === 'ls') state.termLines.push(Object.keys(state.files).join('  '));
+        else state.termLines.push('Connect Cloud Linux Harness URL in Connect / API to run real Linux commands.');
+        renderTerm();
+      });
+
+      document.getElementById('idea-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const v = document.getElementById('idea-input').value.trim();
+        if (!v) return;
+        state.ideas.unshift({ id: 'i' + Date.now(), text: v });
+        document.getElementById('idea-input').value = '';
+        renderIdeas();
+      });
+      el.ideasList.addEventListener('click', (e) => {
+        const b = e.target.closest('.launch-idea');
+        if (!b) return;
+        switchTab('chat');
+        sendMessage(b.dataset.idea);
+      });
+
+      el.schedList.addEventListener('click', (e) => {
+        const b = e.target.closest('.toggle-sched');
+        if (!b) return;
+        const sc = state.schedules[Number(b.dataset.si)];
+        if (sc) { sc.enabled = !sc.enabled; renderSchedule(); }
+      });
+      document.getElementById('btn-add-sched').addEventListener('click', () => {
+        state.schedules.push({ id: 'sc' + Date.now(), title: 'Run lint & build check', cron: 'Daily · 21:00', enabled: true });
+        renderSchedule();
+        showToast('Schedule added');
+      });
+
+      el.filesRows.addEventListener('click', async (e) => {
+        const row = e.target.closest('.file-row');
+        if (!row) return;
+        const fname = row.dataset.fname;
+        el.filesListView.classList.add('hidden');
+        el.filesDiffView.classList.remove('hidden');
+        if (row.dataset.remote === '1' && cloudHarness.url) {
+          el.fileDiffBox.innerHTML = '<div class="m-card p-4 text-[12px]" style="color:var(--muted);">Loading ' + esc(fname) + '...</div>';
+          try {
+            const resp = await fetch(cloudHarness.url + '/api/diff?file=' + encodeURIComponent(fname), { headers: harnessHeaders() });
+            const j = await resp.json();
+            if (resp.ok) {
+              const lines = String(j.content || '').split('\n').map((s, i) => ({ n: i + 1, t: 'ctx', s }));
+              el.fileDiffBox.innerHTML = renderDiffHtml({ file: fname, lines, expanded: true }, false, 0);
+              return;
+            }
+          } catch (_) {}
+        }
+        const info = state.files[fname] || { diff: [{ n: 1, t: 'ctx', s: '(empty)' }] };
+        el.fileDiffBox.innerHTML = renderDiffHtml({ file: fname, lines: info.diff, expanded: true }, false, 0);
+      });
+      document.getElementById('btn-back-files').addEventListener('click', () => {
+        el.filesDiffView.classList.add('hidden');
+        el.filesListView.classList.remove('hidden');
+      });
+
+      document.getElementById('skill-upload-input').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const cleanName = file.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/\s+/g, '-');
+        state.skills.unshift({ id: 'sk' + Date.now(), name: cleanName, desc: 'Uploaded custom skill (' + file.name + ')' });
+        renderSkills();
+        showToast('Skill /' + cleanName + ' added');
+        e.target.value = '';
+      });
+      el.skillsList.addEventListener('click', (e) => {
+        const b = e.target.closest('.del-sk');
+        if (!b) return;
+        state.skills = state.skills.filter(s => s.id !== b.dataset.delSk);
+        renderSkills();
+      });
+
+      document.getElementById('btn-takeover').addEventListener('click', () => {
+        state.browserTakenOver = !state.browserTakenOver;
+        document.getElementById('btn-takeover').textContent = state.browserTakenOver ? 'Release Control' : 'Take Over';
+        document.getElementById('browser-state').textContent = state.browserTakenOver ? 'Touch active' : 'Agent viewing';
+        document.getElementById('browser-hint').textContent = state.browserTakenOver ? 'You have control — tap elements above' : 'Read-only stream — agent has control';
+        const box = document.getElementById('browser-interactive');
+        box.classList.toggle('opacity-45', !state.browserTakenOver);
+        box.classList.toggle('pointer-events-none', !state.browserTakenOver);
+      });
+      document.getElementById('browser-demo-btn').addEventListener('click', () => {
+        state.browserClicks++;
+        document.getElementById('browser-clicks').textContent = String(state.browserClicks);
+      });
+
+      // ==================== CONNECT / API (v5): TEST CONNECTION + MODELS + SUMMARY ====================
+      let providers = [];
+      let activeProviderId = null;
+      let editingProviderId = null;
+      let formTestResult = null;
+      const testingIds = new Set();
+
+      try {
+        const stored = JSON.parse(localStorage.getItem('studio_providers_v5') || 'null');
+        if (stored && Array.isArray(stored.list) && stored.list.length > 0) {
+          providers = stored.list.slice(0, 5).map(p => ({
+            ...p,
+            models: Array.isArray(p.models) && p.models.length ? p.models : [p.model],
+            defaultModel: p.defaultModel || p.model,
+            testStatus: p.testStatus || { state: 'untested', ms: null, reason: '' }
+          }));
+          activeProviderId = stored.activeId || providers[0].id;
+        }
+      } catch (_) {}
+
+      const apiEl = {
+        list: document.getElementById('api-provider-list'),
+        addBtn: document.getElementById('btn-add-provider'),
+        maxNote: document.getElementById('api-max-note'),
+        formCard: document.getElementById('api-form-card'),
+        formTitle: document.getElementById('api-form-title'),
+        name: document.getElementById('api-name'),
+        url: document.getElementById('api-url'),
+        format: document.getElementById('api-format'),
+        key: document.getElementById('api-key'),
+        model: document.getElementById('api-model'),
+        eyeBtn: document.getElementById('btn-toggle-key-eye'),
+        testFormBtn: document.getElementById('btn-test-form'),
+        formTestRes: document.getElementById('api-form-test-result'),
+        saveBtn: document.getElementById('btn-save-provider'),
+        cancelBtn: document.getElementById('btn-cancel-provider'),
+        sumName: document.getElementById('sum-prov-name'),
+        sumModel: document.getElementById('sum-prov-model'),
+        sumStatus: document.getElementById('sum-prov-status'),
+        modelsSub: document.getElementById('models-sub'),
+        modelsList: document.getElementById('api-models-list'),
+        addModelBtn: document.getElementById('btn-show-add-model'),
+        addModelForm: document.getElementById('add-model-form'),
+        newModelInput: document.getElementById('input-new-model')
+      };
+
+      function persistProviders() {
+        try {
+          localStorage.setItem('studio_providers_v5', JSON.stringify({ list: providers, activeId: activeProviderId }));
+        } catch (_) {}
+      }
+
+      async function runConnectionCheck(url, key, format = 'auto') {
+        const base = normalizeBaseUrl(url);
+        if (cloudHarness.url && base) {
+          try {
+            const r = await fetch(cloudHarness.url + '/api/test', {
+              method: 'POST',
+              headers: harnessHeaders({ 'Content-Type': 'application/json' }),
+              body: JSON.stringify({ url: base, key, format })
+            });
+            if (r.ok) return await r.json();
+          } catch (_) {}
+        }
+        if (!base || !/^https?:\/\//i.test(base)) {
+          return { state: 'failed', ms: null, reason: 'Server not reachable', models: [] };
+        }
+        const isAnth = detectAnthropic(base, format);
+        const candidates = base.endsWith('/models')
+          ? [base]
+          : (base.endsWith('/v1') ? [base + '/models'] : [base + '/models', base + '/v1/models']);
+
+        const headers = isAnth
+          ? { 'x-api-key': key || '', 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }
+          : { 'Authorization': 'Bearer ' + (key || '') };
+
+        let lastErr = 'Server not reachable';
+        for (const endpoint of candidates) {
+          const start = Date.now();
+          const ctrl = new AbortController();
+          const tmr = setTimeout(() => ctrl.abort(), 10000);
+          try {
+            const resp = await fetch(endpoint, { method: 'GET', headers, signal: ctrl.signal });
+            clearTimeout(tmr);
+            const ms = Date.now() - start;
+            const text = await resp.text();
+            if (resp.ok) {
+              let parsedModels = [];
+              try {
+                const j = JSON.parse(text);
+                const arr = Array.isArray(j.data) ? j.data : (Array.isArray(j.models) ? j.models : []);
+                parsedModels = arr.map(x => (typeof x === 'string' ? x : (x.id || x.name || ''))).filter(Boolean);
+              } catch (_) {}
+              return { state: 'connected', ms, reason: '', models: parsedModels };
+            }
+            lastErr = humanApiError(resp.status, text);
+            if (resp.status === 401 || resp.status === 403 || resp.status === 429) break;
+          } catch (err) {
+            clearTimeout(tmr);
+            lastErr = err && err.name === 'AbortError' ? 'Timeout' : 'Server not reachable';
+          }
+        }
+        return { state: 'failed', ms: null, reason: lastErr, models: [] };
+      }
+
+      function statusBadgeHtml(st) {
+        if (!st || st.state === 'untested') {
+          return `<span class="text-[11px]" style="color: var(--muted);">Not tested</span>`;
+        }
+        if (st.state === 'connected') {
+          return `<span class="inline-flex items-center gap-1 text-[11px] font-medium" style="color: var(--green);">● Connected${st.ms ? ' · ' + st.ms + 'ms' : ''}</span>`;
+        }
+        return `<span class="inline-flex items-center gap-1 text-[11px] font-medium" style="color: #f07171;">● Failed · ${esc(st.reason || 'Server not reachable')}</span>`;
+      }
+
+      function renderActiveSummary() {
+        const active = providers.find(p => p.id === activeProviderId) || providers[0];
+        if (!active) {
+          apiEl.sumName.textContent = 'No provider';
+          apiEl.sumModel.textContent = '—';
+          apiEl.sumStatus.textContent = 'Not tested';
+          apiEl.sumStatus.style.background = 'var(--card-2)';
+          apiEl.sumStatus.style.color = 'var(--muted)';
+          document.getElementById('drawer-provider-sub').textContent = 'No provider';
+          el.modelLabel.textContent = 'Auto';
+          return;
+        }
+        apiEl.sumName.textContent = active.name;
+        apiEl.sumModel.textContent = active.model;
+        document.getElementById('drawer-provider-sub').textContent = active.name + ' · ' + active.model;
+        el.modelLabel.textContent = active.model;
+
+        const st = active.testStatus || { state: 'untested' };
+        if (st.state === 'connected') {
+          apiEl.sumStatus.textContent = 'Connected' + (st.ms ? ' · ' + st.ms + 'ms' : '');
+          apiEl.sumStatus.style.background = 'var(--green-soft)';
+          apiEl.sumStatus.style.color = 'var(--green)';
+        } else if (st.state === 'failed') {
+          apiEl.sumStatus.textContent = 'Failed';
+          apiEl.sumStatus.style.background = 'rgba(240, 113, 113, 0.14)';
+          apiEl.sumStatus.style.color = '#f07171';
+        } else {
+          apiEl.sumStatus.textContent = 'Not tested';
+          apiEl.sumStatus.style.background = 'var(--card-2)';
+          apiEl.sumStatus.style.color = 'var(--muted)';
+        }
+      }
+
+      function renderModelsSection() {
+        const active = providers.find(p => p.id === activeProviderId) || providers[0];
+        if (!active) {
+          apiEl.modelsSub.textContent = 'Add a provider first';
+          apiEl.modelsList.innerHTML = '';
+          return;
+        }
+        apiEl.modelsSub.textContent = 'Models for ' + active.name;
+        const list = active.models && active.models.length ? active.models : [active.model];
+        apiEl.modelsList.innerHTML = list.map(m => {
+          const isSel = m === active.model;
+          const isDef = m === active.defaultModel;
+          return `
+            <button type="button" data-sel-model="${esc(m)}" class="model-pick-row m-card w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left active:scale-[0.99] transition" style="border-color:${isSel ? 'var(--accent)' : 'var(--border)'}; background:${isSel ? 'var(--accent-soft)' : 'var(--card)'};">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="mono text-[12.5px] font-medium truncate" style="color: var(--text);">${esc(m)}</span>
+                ${isDef ? `<span class="text-[10px] px-1.5 py-0.5 rounded shrink-0" style="background: var(--card-2); color: var(--muted);">Default</span>` : ''}
+              </div>
+              <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] shrink-0" style="background:${isSel ? 'var(--accent)' : 'transparent'}; border:1px solid ${isSel ? 'var(--accent)' : 'var(--border-strong)'}; color:#ffffff;">${isSel ? '✓' : ''}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderProviders() {
+        const atMax = providers.length >= 5;
+        apiEl.addBtn.disabled = atMax;
+        apiEl.maxNote.classList.toggle('hidden', !atMax);
+
+        if (!providers.length) {
+          apiEl.list.innerHTML = `<div class="m-card p-6 text-center text-[12.5px]" style="color: var(--muted);">No providers saved. Tap + Add provider to connect an API.</div>`;
+        } else {
+          apiEl.list.innerHTML = providers.map(p => {
+            const isActive = p.id === activeProviderId;
+            const isTesting = testingIds.has(p.id);
+            return `
+              <div data-pid="${esc(p.id)}" class="prov-row m-card p-3.5 cursor-pointer transition space-y-2.5" style="border-color:${isActive ? 'var(--accent)' : 'var(--border)'}; background:${isActive ? 'var(--accent-soft)' : 'var(--card)'};">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0 flex-1 space-y-0.5">
+                    <div class="flex items-center gap-2">
+                      <span class="text-[13.5px] font-semibold truncate" style="color: var(--text);">${esc(p.name)}</span>
+                      ${isActive ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0" style="background: var(--accent); color: #ffffff;">Active</span>` : ''}
+                    </div>
+                    <div class="mono text-[11px] truncate" style="color: var(--muted);">${esc(p.url)}</div>
+                    <div class="flex items-center gap-2 pt-0.5 text-[11.5px] mono" style="color: var(--text-sec);">
+                      <span class="truncate">${esc(p.model)}</span>
+                      <span style="color: var(--muted);">·</span>
+                      <span style="color: var(--muted);">••••••</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" data-edit-pid="${esc(p.id)}" class="prov-edit w-8 h-8 rounded-lg flex items-center justify-center active:scale-90 transition" style="background: var(--card-2); color: var(--text-sec);" title="Edit provider">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                    </button>
+                    <button type="button" data-del-pid="${esc(p.id)}" class="prov-del w-8 h-8 rounded-lg flex items-center justify-center active:scale-90 transition" style="background: var(--card-2); color: var(--muted);" title="Delete provider">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="pt-2 border-t flex items-center justify-between gap-2" style="border-color: var(--border);">
+                  <div class="min-w-0 truncate">${statusBadgeHtml(p.testStatus)}</div>
+                  <button type="button" data-test-pid="${esc(p.id)}" class="prov-test px-2.5 py-1 rounded-lg text-[11px] font-medium border flex items-center gap-1.5 shrink-0 active:scale-95 transition" style="border-color: var(--border-strong); background: var(--card-2); color: var(--text-sec);">
+                    ${isTesting
+                      ? `<svg class="spin w-3 h-3" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="rgba(232,115,74,0.25)" stroke-width="1.8"/><path d="M8 2.5A5.5 5.5 0 0 1 13.5 8" stroke="#e8734a" stroke-width="1.8" stroke-linecap="round"/></svg><span>Testing...</span>`
+                      : `<span>Test Connection</span>`}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+        renderActiveSummary();
+        renderModelsSection();
+      }
+
+      function openProviderForm(prov) {
+        editingProviderId = prov ? prov.id : null;
+        formTestResult = prov ? { ...(prov.testStatus || { state: 'untested' }) } : null;
+        apiEl.formTitle.textContent = prov ? 'Edit provider' : 'Add provider';
+        apiEl.name.value = prov ? prov.name : '';
+        apiEl.url.value = prov ? prov.url : '';
+        apiEl.format.value = prov && prov.format ? prov.format : 'auto';
+        apiEl.key.value = prov ? prov.key : '';
+        apiEl.key.type = 'password';
+        apiEl.model.value = prov ? prov.model : '';
+        apiEl.formTestRes.classList.add('hidden');
+        apiEl.formCard.classList.remove('hidden');
+        apiEl.name.focus();
+      }
+
+      function closeProviderForm() {
+        editingProviderId = null;
+        formTestResult = null;
+        apiEl.formCard.classList.add('hidden');
+        apiEl.key.type = 'password';
+      }
+
+      apiEl.addBtn.addEventListener('click', () => {
+        if (providers.length >= 5) return;
+        openProviderForm(null);
+      });
+      apiEl.cancelBtn.addEventListener('click', closeProviderForm);
+
+      apiEl.eyeBtn.addEventListener('click', () => {
+        const show = apiEl.key.type === 'password';
+        apiEl.key.type = show ? 'text' : 'password';
+        apiEl.eyeBtn.innerHTML = show
+          ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>'
+          : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+      });
+
+      // Test Connection BEFORE saving inside Add/Edit form
+      apiEl.testFormBtn.addEventListener('click', async () => {
+        apiEl.testFormBtn.disabled = true;
+        apiEl.testFormBtn.innerHTML = '<svg class="spin w-3.5 h-3.5" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="rgba(232,115,74,0.25)" stroke-width="1.8"/><path d="M8 2.5A5.5 5.5 0 0 1 13.5 8" stroke="#e8734a" stroke-width="1.8" stroke-linecap="round"/></svg><span>Testing...</span>';
+        const res = await runConnectionCheck(apiEl.url.value, apiEl.key.value, apiEl.format.value);
+        if (res.models && res.models.length && !apiEl.model.value.trim()) apiEl.model.value = res.models[0];
+        formTestResult = res;
+        apiEl.testFormBtn.disabled = false;
+        apiEl.testFormBtn.innerHTML = '<span>Test Connection</span>';
+        apiEl.formTestRes.classList.remove('hidden');
+        if (res.state === 'connected') {
+          apiEl.formTestRes.style.background = 'var(--green-soft)';
+          apiEl.formTestRes.style.color = 'var(--green)';
+          apiEl.formTestRes.textContent = '● Connected · ' + res.ms + 'ms';
+        } else {
+          apiEl.formTestRes.style.background = 'rgba(240, 113, 113, 0.14)';
+          apiEl.formTestRes.style.color = '#f07171';
+          apiEl.formTestRes.textContent = '● Failed · ' + res.reason;
+        }
+      });
+
+      apiEl.saveBtn.addEventListener('click', () => {
+        const name = apiEl.name.value.trim();
+        const url = apiEl.url.value.trim();
+        const format = apiEl.format.value || 'auto';
+        const key = apiEl.key.value.trim();
+        const model = apiEl.model.value.trim();
+        if (!name || !url) {
+          showToast('Fill Name and Base URL');
+          return;
+        }
+        const fetchedModels = (formTestResult && formTestResult.models && formTestResult.models.length) ? formTestResult.models : [];
+        const finalModel = model || fetchedModels[0] || 'gpt-4o-mini';
+        if (editingProviderId) {
+          const target = providers.find(p => p.id === editingProviderId);
+          if (target) {
+            target.name = name;
+            target.url = url;
+            target.format = format;
+            target.key = key || target.key;
+            target.model = finalModel;
+            target.defaultModel = finalModel;
+            target.models = Array.from(new Set([finalModel, ...fetchedModels, ...(target.models || [])]));
+            if (formTestResult) target.testStatus = formTestResult;
+          }
+          showToast('Updated ' + name);
+        } else {
+          if (providers.length >= 5) {
+            showToast('Max 5 providers reached');
+            return;
+          }
+          const newId = 'p' + Date.now();
+          providers.push({
+            id: newId,
+            name,
+            url,
+            format,
+            key: key || 'sk-custom',
+            model: finalModel,
+            defaultModel: finalModel,
+            models: Array.from(new Set([finalModel, ...fetchedModels])),
+            testStatus: formTestResult || { state: 'untested', ms: null, reason: '' }
+          });
+          activeProviderId = newId;
+          showToast('Added & activated ' + name);
+        }
+        persistProviders();
+        closeProviderForm();
+        renderProviders();
+      });
+
+      apiEl.list.addEventListener('click', async (e) => {
+        const testBtn = e.target.closest('.prov-test');
+        if (testBtn) {
+          e.stopPropagation();
+          const id = testBtn.dataset.testPid;
+          const p = providers.find(x => x.id === id);
+          if (!p || testingIds.has(id)) return;
+          testingIds.add(id);
+          renderProviders();
+          const res = await runConnectionCheck(p.url, p.key, p.format || 'auto');
+          p.testStatus = { state: res.state, ms: res.ms, reason: res.reason };
+          if (res.models && res.models.length) {
+            p.models = Array.from(new Set([p.model, ...res.models].filter(Boolean)));
+            if (!p.model) p.model = p.models[0];
+          }
+          testingIds.delete(id);
+          persistProviders();
+          renderProviders();
+          return;
+        }
+        const editBtn = e.target.closest('.prov-edit');
+        if (editBtn) {
+          e.stopPropagation();
+          const p = providers.find(x => x.id === editBtn.dataset.editPid);
+          if (p) openProviderForm(p);
+          return;
+        }
+        const delBtn = e.target.closest('.prov-del');
+        if (delBtn) {
+          e.stopPropagation();
+          const id = delBtn.dataset.delPid;
+          providers = providers.filter(x => x.id !== id);
+          if (activeProviderId === id) activeProviderId = providers[0] ? providers[0].id : null;
+          persistProviders();
+          renderProviders();
+          showToast('Provider removed');
+          return;
+        }
+        const row = e.target.closest('.prov-row');
+        if (row) {
+          const id = row.dataset.pid;
+          if (activeProviderId !== id) {
+            activeProviderId = id;
+            persistProviders();
+            renderProviders();
+            const p = providers.find(x => x.id === id);
+            if (p) showToast('Switched to ' + p.name);
+          }
+        }
+      });
+
+      // Models Section: select model or + Add custom model
+      apiEl.modelsList.addEventListener('click', (e) => {
+        const row = e.target.closest('.model-pick-row');
+        if (!row) return;
+        const active = providers.find(p => p.id === activeProviderId);
+        if (!active) return;
+        active.model = row.dataset.selModel;
+        persistProviders();
+        renderProviders();
+        showToast('Model: ' + active.model);
+      });
+
+      apiEl.addModelBtn.addEventListener('click', () => {
+        apiEl.addModelForm.classList.toggle('hidden');
+        if (!apiEl.addModelForm.classList.contains('hidden')) apiEl.newModelInput.focus();
+      });
+
+      apiEl.addModelForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = apiEl.newModelInput.value.trim();
+        const active = providers.find(p => p.id === activeProviderId);
+        if (!val || !active) return;
+        if (!active.models.includes(val)) active.models.push(val);
+        active.model = val;
+        apiEl.newModelInput.value = '';
+        apiEl.addModelForm.classList.add('hidden');
+        persistProviders();
+        renderProviders();
+        showToast('Added model ' + val);
+      });
+
+      renderProviders();
+
+      // Mobile keyboard detection: hide bottom nav & sync height via visualViewport
+      (function setupMobileKeyboard() {
+        const shell = document.getElementById('phone-shell');
+        let blurTimer = null;
+
+        function isTextField(node) {
+          if (!node) return false;
+          const tag = node.tagName;
+          return tag === 'TEXTAREA' || (tag === 'INPUT' && node.type !== 'file' && node.type !== 'checkbox');
+        }
+
+        function setKbOpen(open) {
+          document.body.classList.toggle('kb-open', open);
+          if (open && el.chatStreamWrap && !el.chatStreamWrap.classList.contains('hidden')) {
+            requestAnimationFrame(() => {
+              el.chatStreamWrap.scrollTop = el.chatStreamWrap.scrollHeight;
+            });
+          }
+        }
+
+        document.addEventListener('focusin', (e) => {
+          if (isTextField(e.target)) {
+            clearTimeout(blurTimer);
+            setKbOpen(true);
+          }
+        });
+
+        document.addEventListener('focusout', (e) => {
+          if (isTextField(e.target)) {
+            clearTimeout(blurTimer);
+            blurTimer = setTimeout(() => {
+              if (!isTextField(document.activeElement)) {
+                const vv = window.visualViewport;
+                const kbStillUp = vv && vv.height < window.innerHeight * 0.78;
+                if (!kbStillUp) setKbOpen(false);
+              }
+            }, 140);
+          }
+        });
+
+        if (window.visualViewport) {
+          const syncViewport = () => {
+            const vv = window.visualViewport;
+            if (window.innerWidth < 540 && shell) {
+              shell.style.height = vv.height + 'px';
+            } else if (shell) {
+              shell.style.height = '';
+            }
+            const kbUp = vv.height < window.innerHeight * 0.78;
+            if (kbUp) {
+              setKbOpen(true);
+            } else if (!isTextField(document.activeElement)) {
+              setKbOpen(false);
+            }
+          };
+          window.visualViewport.addEventListener('resize', syncViewport);
+          window.visualViewport.addEventListener('scroll', syncViewport);
+        }
+      })();
+
+      // Native Android Back button / gesture handler: return to Chat step-by-step instead of exiting app
+      window.__handleAndroidBack = function () {
+        if (!el.drawerBackdrop.classList.contains('hidden')) {
+          openDrawer(false);
+          return 'handled';
+        }
+        const openOv = ['overlay-api', 'overlay-skills', 'overlay-browser'].find(id => !document.getElementById(id).classList.contains('hidden'));
+        if (openOv) {
+          closeOverlays();
+          return 'handled';
+        }
+        if (!el.termPanel.classList.contains('hidden')) {
+          el.termPanel.classList.add('hidden');
+          return 'handled';
+        }
+        if (state.activeTab === 'files' && !el.filesDiffView.classList.contains('hidden')) {
+          el.filesDiffView.classList.add('hidden');
+          el.filesListView.classList.remove('hidden');
+          return 'handled';
+        }
+        if (!el.slashMenu.classList.contains('hidden') || !attachMenu.classList.contains('hidden')) {
+          el.slashMenu.classList.add('hidden');
+          attachMenu.classList.add('hidden');
+          return 'handled';
+        }
+        if (state.activeTab !== 'chat') {
+          switchTab('chat');
+          return 'handled';
+        }
+        return 'exit';
+      };
+
+      if (window.lucide) lucide.createIcons();
+      renderDrawerSessions();
+      renderChat();
+    })();
+  </script>
+</body>
+</html>

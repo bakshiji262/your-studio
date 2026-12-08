@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: your-studio-cloud
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: PORT
+        value: "4096"
+      - key: WORKSPACE_DIR
+        value: "/workspace"

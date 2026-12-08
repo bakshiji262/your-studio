@@ -1,0 +1,8 @@
+{
+  "appId": "com.yourstudio.android",
+  "appName": "Your Studio",
+  "webDir": "public",
+  "server": {
+    "androidScheme": "https"
+  }
+}
