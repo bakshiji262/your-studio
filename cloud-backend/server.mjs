@@ -104,7 +104,7 @@ function isAnthropicNative(url = '', format = 'auto') {
   if (format === 'anthropic') return true;
   if (format === 'openai') return false;
   const u = url.toLowerCase();
-  return u.includes('anthropic.com') || u.includes('/anthropic');
+  return u.includes('anthropic.com') || u.includes('/anthropic') || u.includes('freellmapi-bundle.onrender.com');
 }
 
 function listWorkspaceFiles(dir, base = '') {
@@ -235,6 +235,13 @@ const server = http.createServer(async (req, res) => {
 
     const { prompt, claudeSessionId = '', provider = {}, mode = 'Code' } = body;
     if (!prompt) return sendJson(res, 400, { error: 'Prompt required' });
+    const reqModel = provider.model || '';
+    if (reqModel && reqModel !== 'Auto' && !/claude/i.test(reqModel)) {
+      res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', 'Connection': 'keep-alive', ...corsHeaders() });
+      res.write('event: error\ndata: ' + JSON.stringify({ message: 'Cloud wala agent Claude Code hai — woh sirf Claude models chala sakta hai. App mein provider ka model badal kar claude-opus-4-5 kar do, phir chalega. (Tumne chuna tha: ' + reqModel + ')' }) + '\n\n');
+      res.end();
+      return;
+    }
 
     res.writeHead(200, {
       'Content-Type': 'text/event-stream',
