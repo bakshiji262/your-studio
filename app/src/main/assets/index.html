@@ -1170,6 +1170,7 @@
       try {
         const sc = JSON.parse(localStorage.getItem('studio_cloud_harness_v1') || 'null');
         if (sc && sc.url) { cloudHarness.url = sc.url; cloudHarness.token = sc.token || ''; }
+        if (!cloudHarness.url) cloudHarness.url = 'https://your-studio-cloud.onrender.com';
       } catch (_) {}
 
       const harnessEl = {
@@ -1230,8 +1231,11 @@
       if (harnessEl.btn) harnessEl.btn.addEventListener('click', checkCloudHarness);
 
       async function streamFromCloudClaude(turn, sess, activeProv, text) {
+        const __ctrl = new AbortController();
+        let __wd = setTimeout(() => __ctrl.abort(), 180000);
         const resp = await fetch(cloudHarness.url + '/api/chat', {
           method: 'POST',
+          signal: __ctrl.signal,
           headers: harnessHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({
             prompt: text,
@@ -1257,6 +1261,7 @@
         while (true) {
           const { value, done } = await reader.read();
           if (done) break;
+          clearTimeout(__wd); __wd = setTimeout(() => __ctrl.abort(), 180000);
           buf += dec.decode(value, { stream: true });
           const lines = buf.split('\n');
           buf = lines.pop() || '';
@@ -1553,7 +1558,7 @@
           clearInterval(timerId);
           turn.thinking = null;
           turn.notConnected = true;
-          turn.errorMsg = (err && err.message ? err.message : 'Server not reachable') + ' — Check your Base URL, API key, or API Format in Connect / API.';
+          turn.errorMsg = (err && err.name === 'AbortError') ? 'Jawab aane mein bahut der lag gayi (timeout). Backend so raha ho to ek baar dobara try karo — jagane mein ~1 minute lagta hai.' : ((err && err.message ? err.message : 'Server not reachable') + ' — Check your Base URL, API key, or API Format in Connect / API.');
           renderChat();
         } finally {
           state.isRunning = false;
@@ -2454,6 +2459,34 @@ function renderAttachPreview() {
     renderAttachPreview();
   });
 })();
+</script>
+
+<script>
+// ===== Jarvis fix pack v2: kabhi send atke nahi =====
+setInterval(function () {
+  try {
+    if (typeof state === 'undefined') return;
+    if (state.isRunning) {
+      if (!window.__runSince) window.__runSince = Date.now();
+      if (Date.now() - window.__runSince > 240000) {
+        state.isRunning = false;
+        window.__runSince = 0;
+        var sess = (typeof getSession === 'function') ? getSession() : null;
+        if (sess && sess.turns && sess.turns.length) {
+          var t = sess.turns[sess.turns.length - 1];
+          if (t.thinking && t.thinking.active) {
+            t.thinking = null;
+            t.notConnected = true;
+            t.errorMsg = 'Connection atka hua tha, isiliye send ko free kar diya hai. Ek baar dobara bhej kar dekho.';
+          }
+        }
+        if (typeof renderChat === 'function') renderChat();
+      }
+    } else {
+      window.__runSince = 0;
+    }
+  } catch (_) {}
+}, 5000);
 </script>
 </body>
 </html>

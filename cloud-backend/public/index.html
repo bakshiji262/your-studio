@@ -2403,5 +2403,85 @@
       renderChat();
     })();
   </script>
+
+<script>
+// ===== Jarvis fix pack v1: missing pieces that silently killed Send =====
+var pendingAttachments = [];
+var attachMenu = document.getElementById('attach-menu');
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function fmtFileSize(b) { if (b < 1024) return b + ' B'; if (b < 1048576) return (b / 1024).toFixed(1) + ' KB'; return (b / 1048576).toFixed(1) + ' MB'; }
+function renderAttachPreview() {
+  var box = document.getElementById('attach-preview');
+  if (!box) return;
+  if (!pendingAttachments.length) { box.innerHTML = ''; box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  box.innerHTML = pendingAttachments.map(function (a, i) {
+    return '<span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] mono" style="background: var(--card); border: 1px solid var(--border); color: var(--text-sec);">'
+      + '<span class="text-[9.5px] font-semibold px-1 rounded" style="background: var(--accent-soft); color: var(--accent);">' + a.ext + '</span>'
+      + '<span class="truncate" style="max-width:140px">' + a.name + '</span>'
+      + '<span style="color: var(--muted);">' + a.size + '</span>'
+      + '<button type="button" data-rm-att="' + i + '" class="ml-0.5 px-1" style="color: var(--muted);">\u2715</button></span>';
+  }).join('');
+}
+(function wireAttach() {
+  function addFiles(list) {
+    if (!list) return;
+    Array.prototype.forEach.call(list, function (f) {
+      var ext = (f.name.split('.').pop() || 'FILE').toUpperCase().slice(0, 4);
+      pendingAttachments.push({ name: f.name, ext: ext, size: fmtFileSize(f.size) });
+    });
+    renderAttachPreview();
+  }
+  var fm = document.getElementById('file-input-media');
+  var fa = document.getElementById('file-input-any');
+  if (fm) fm.addEventListener('change', function () { addFiles(fm.files); fm.value = ''; if (attachMenu) attachMenu.classList.add('hidden'); });
+  if (fa) fa.addEventListener('change', function () { addFiles(fa.files); fa.value = ''; if (attachMenu) attachMenu.classList.add('hidden'); });
+  var bm = document.getElementById('btn-pick-media');
+  var ba = document.getElementById('btn-pick-any');
+  var bs = document.getElementById('btn-pick-slash');
+  if (bm && fm) bm.addEventListener('click', function () { fm.click(); });
+  if (ba && fa) ba.addEventListener('click', function () { fa.click(); });
+  if (bs) bs.addEventListener('click', function () {
+    if (attachMenu) attachMenu.classList.add('hidden');
+    var inp = document.getElementById('composer-input');
+    if (inp) { inp.value = '/'; inp.focus(); inp.dispatchEvent(new Event('input', { bubbles: true })); }
+  });
+  var prev = document.getElementById('attach-preview');
+  if (prev) prev.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rm-att]');
+    if (!b) return;
+    pendingAttachments.splice(Number(b.getAttribute('data-rm-att')), 1);
+    renderAttachPreview();
+  });
+})();
+</script>
+
+<script>
+// ===== Jarvis fix pack v2: kabhi send atke nahi =====
+setInterval(function () {
+  try {
+    if (typeof state === 'undefined') return;
+    if (state.isRunning) {
+      if (!window.__runSince) window.__runSince = Date.now();
+      if (Date.now() - window.__runSince > 240000) {
+        state.isRunning = false;
+        window.__runSince = 0;
+        var sess = (typeof getSession === 'function') ? getSession() : null;
+        if (sess && sess.turns && sess.turns.length) {
+          var t = sess.turns[sess.turns.length - 1];
+          if (t.thinking && t.thinking.active) {
+            t.thinking = null;
+            t.notConnected = true;
+            t.errorMsg = 'Connection atka hua tha, isiliye send ko free kar diya hai. Ek baar dobara bhej kar dekho.';
+          }
+        }
+        if (typeof renderChat === 'function') renderChat();
+      }
+    } else {
+      window.__runSince = 0;
+    }
+  } catch (_) {}
+}, 5000);
+</script>
 </body>
 </html>
