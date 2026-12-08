@@ -265,7 +265,8 @@ const server = http.createServer(async (req, res) => {
     const model = provider.model || 'claude-sonnet-4-5';
 
     try {
-      if (!isAnthropicNative(baseUrl, provider.format || 'auto')) {
+      const forceNative = baseUrl.includes('freellmapi-bundle.onrender.com');
+      if (!forceNative && !isAnthropicNative(baseUrl, provider.format || 'auto')) {
         gateway = await startFormatGateway({ baseUrl, apiKey, model });
         baseUrl = gateway.url;
       }
@@ -298,7 +299,14 @@ const server = http.createServer(async (req, res) => {
     let lineBuf = '';
     const touchedHtmlFiles = new Set();
     let sentText = false;
+    let sawAssistant = false;
     const killTimer = setTimeout(() => { try { child.kill('SIGKILL'); } catch (_) {} }, 240000);
+    const noProgressTimer = setTimeout(() => {
+      if (!sawAssistant) {
+        emit('error', { message: '120 second mein Claude se koi jawab nahi aaya — provider/model ki setting gadbad lagti hai. FreeLLMAPI ke liye Format Anthropic aur model claude-opus-4-5 rakho.' });
+        try { child.kill('SIGKILL'); } catch (_) {}
+      }
+    }, 120000);
     const hb = setInterval(() => { try { emit('ping', {}); } catch (_) {} }, 20000);
 
     child.stdout.on('data', (chunk) => {
@@ -313,6 +321,7 @@ const server = http.createServer(async (req, res) => {
           if (ev.session_id) emit('session', { claudeSessionId: ev.session_id });
 
           if (ev.type === 'assistant' && ev.message && Array.isArray(ev.message.content)) {
+            sawAssistant = true;
             if (ev.error) {
               emit('error', { message: humanizeProviderError(401, ev.error) });
             }
@@ -354,6 +363,7 @@ const server = http.createServer(async (req, res) => {
 
     child.on('close', async (code) => {
       clearTimeout(killTimer);
+      clearTimeout(noProgressTimer);
       clearInterval(hb);
       // If Claude created or edited an HTML file, stream it for the inline Chat Preview box!
       for (const fp of touchedHtmlFiles) {
